@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fungi-Sense · Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f9f6;--card:#fff;--ink:#14301f;--mute:#5f7a69;--line:#d6e6db;--brand:#1f7a4d;--acc:#1f7a4d;--side:#fff;--side-ink:#5f7a69;--tint:#f1f8f3;
+--ok:#1f8a4c;--warn:#b36b00;--crit:#c2332b;--band:rgba(31,138,76,.10);--navy:#1f7a4d;--cb:#ffe8d4;--ch:#dcedfb;--cc:#ece5f8;--rowink:#14301f;
+color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:linear-gradient(170deg,#ffffff,#eef6f1);background-attachment:fixed;color:var(--ink);font:15px/1.5 "Instrument Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0;letter-spacing:-.01em}
+.app{display:grid;grid-template-columns:84px 1fr;min-height:100vh}
+aside{background:var(--side);border-right:1px solid var(--line);color:var(--side-ink);padding:22px 0;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;gap:10px}
+.logo{font-size:24px;margin-bottom:14px}
+aside button{width:44px;height:44px;border-radius:12px;border:0;background:transparent;color:inherit;cursor:pointer;display:grid;place-items:center}
+aside button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+aside button.on{background:#e0f2e8;color:#1f7a4d}
+aside .sp{flex:1}
+main{padding:28px clamp(14px,3vw,38px) 40px;min-width:0}
+.top{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-bottom:18px}
+.top h1{font-size:28px;font-weight:600}.top p{margin:2px 0 0;color:var(--mute)}
+.live{font-size:13px;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(20,48,31,.06)}
+.filters{display:grid;grid-template-columns:1fr 1fr 2fr;gap:14px;margin-bottom:16px}
+label.l,span.l{display:block;font-size:12.5px;color:var(--mute);margin-bottom:6px;font-weight:500}
+select{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--side);color:var(--ink);font:inherit}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:130px;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--side);color:var(--ink);font:inherit;cursor:pointer;text-align:left}
+.seg button small{display:block;color:var(--mute);font-size:12px}
+.seg button.on{background:var(--navy);border-color:var(--acc)}.seg button.on{color:#fff}.seg button.on small{color:#d8f2e3}
+:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.kpi .n{font:700 30px "Bricolage Grotesque",sans-serif;margin:2px 0}.kpi .t{font-weight:600;font-size:13.5px;color:var(--acc)}.kpi .s{font-size:12.5px;color:var(--mute)}
+.charts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+.ch h3{font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.ch.t{border-top:4px solid #e8833a}.ch.h{border-top:4px solid #2f8fd8}.ch.c{border-top:4px solid #7c5cc4}
+.ch .now{font-size:13px;color:var(--mute);font-weight:400;font-family:"Instrument Sans",sans-serif}
+svg{width:100%;height:auto;display:block;overflow:visible}
+svg text{fill:var(--mute);font-size:11px;font-family:"Instrument Sans",sans-serif}
+.model{display:inline-block;margin-top:8px;font-size:12.5px;color:var(--ink);background:var(--tint);border:1px solid var(--line);padding:4px 10px;border-radius:99px}
+.leg{font-size:12px;color:var(--mute);margin-top:6px}
+.two{display:grid;grid-template-columns:1.7fr 1fr;gap:14px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{text-align:center;padding:10px 8px;border:1px solid #c5d8cb;font-size:14px;color:var(--rowink)}
+th{background:var(--navy);color:#fff;font-weight:600;font-size:13px}
+td{background:#f6faf7}
+.dt td:nth-child(2),.r-t td{background:var(--cb)}.dt td:nth-child(3),.r-h td{background:var(--ch)}.dt td:nth-child(4),.r-c td{background:var(--cc)}
+.chip{display:inline-flex;gap:5px;align-items:center;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;margin-left:6px;background:#fff}
+.chip.ok{color:#1b6b3c}.chip.warn{color:#8a5500}.chip.crit{color:#b02a22}
+.chip.ok{box-shadow:inset 0 0 0 1px #1b6b3c}.chip.warn{box-shadow:inset 0 0 0 1px #8a5500}.chip.crit{box-shadow:inset 0 0 0 1px #b02a22}
+.sec{margin:0 0 10px;font-size:17px}
+.ins h2{font-size:18px;margin-bottom:4px}.ins>p{margin:0 0 12px;color:var(--mute);font-size:13px}
+.it{border-left:4px solid var(--ok);background:var(--tint);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.it.warn{border-color:var(--warn)}.it.crit{border-color:var(--crit)}
+.it b{display:block;font-size:13.5px}.it span{font-size:13px;color:var(--mute)}
+.it .act{display:inline-block;margin-top:6px;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:3px 10px;font-size:13px}
+#tip{position:fixed;pointer-events:none;background:#123222;border:1px solid var(--line);color:#fff;border-radius:10px;padding:8px 11px;font-size:12.5px;line-height:1.45;opacity:0;transition:opacity .1s;z-index:9;max-width:230px}
+.note{color:var(--mute);font-size:13px;margin-top:10px}
+.ch svg text{font-size:15px}
+.dsk{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-bottom:16px}
+.hint{margin:0 0 14px;color:var(--mute);font-size:13px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;counter-reset:st}
+.step{background:var(--tint);border:1px solid var(--line);border-radius:12px;padding:14px}
+.step:before{counter-increment:st;content:counter(st);display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;font-size:13px;font-weight:700;margin-bottom:8px}
+.step b{display:block;font-size:14.5px;margin-bottom:4px}.step span{font-size:12.5px;color:var(--mute);line-height:1.45;display:block}
+.dv{width:100%;border-collapse:collapse;min-width:620px}
+.dv th{background:var(--brand);color:#fff;font-size:13px;padding:11px 12px;text-align:left}
+.dv td{padding:11px 12px;font-size:14px;border-bottom:1px solid var(--line)}
+.bar{height:10px;background:#e3efe7;border-radius:99px;overflow:hidden;min-width:120px;flex:1}.bar i{display:block;height:100%;background:var(--brand);border-radius:99px}
+.pc{display:flex;align-items:center;gap:10px}.pc small{color:var(--mute);font-size:12.5px;white-space:nowrap}
+.chip.run{color:#1f5f8f;box-shadow:inset 0 0 0 1px #1f5f8f}
+@media(max-width:1100px){.charts,.two{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;padding:8px 14px;justify-content:flex-start}.logo{margin:0 8px 0 0}aside .sp{flex:1}.filters{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+ <div class="logo" aria-hidden="true">🍄</div>
+ <button class="on" aria-current="page" data-v="v1" title="Dashboard" aria-label="Dashboard"><svg viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/><circle cx="12" cy="18" r="1"/></svg></button>
+ <button data-v="v2" title="Evaluasi Hasil Model" aria-label="Evaluasi Hasil Model"><svg viewBox="0 0 24 24"><path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/><path d="M9 11h6"/></svg></button>
+ <button data-v="v3" title="Dataset Otomatis" aria-label="Dataset Otomatis"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></button>
+ <div class="sp"></div>
+ <button title="Keluar" aria-label="Keluar"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.5 6.5a8 8 0 1 0 11 0"/></svg></button>
+</aside>
+<main>
+<section id="v1">
+ <div class="top">
+  <div><h1>Dashboard Monitoring &amp; Forecasting</h1><p id="sub"></p></div>
+  <div class="live"><b></b>Data sensor tiap 5 menit</div>
+ </div>
+
+ <section class="card filters" aria-label="Filter">
+  <div><label class="l" for="co">Perusahaan</label><select id="co"></select></div>
+  <div><label class="l" for="ku">Kumbung</label><select id="ku"></select></div>
+  <div><span class="l" style="display:block;font-size:12.5px;color:var(--mute);margin-bottom:6px;font-weight:500">Rentang forecast (horizon)</span>
+   <div class="seg" id="hz"></div></div>
+ </section>
+
+ <section class="kpis" id="kpis" aria-label="Metrik evaluasi"></section>
+
+ <h2 class="sec">Grafik forecast</h2>
+ <section class="charts" id="charts"></section>
+
+ <section class="two">
+  <div class="card"><h2 class="sec">Tabel hasil prediksi</h2><div class="tw"><table id="tb" class="dt"></table></div></div>
+  <div class="card ins"><h2>AI Insight · Rekomendasi otomasi</h2><p id="insub"></p><div id="ins"></div></div>
+ </section>
+</section>
+<section id="v2" hidden>
+ <div class="top"><div><h1>Evaluasi Hasil Model</h1><p>Model terbaik per parameter dan rentang horizon</p></div></div>
+ <section class="kpis" id="evk" aria-label="Ringkasan"></section>
+ <div class="tw"><table id="ev"></table></div>
+ <p class="note">Avg = rata-rata metrik evaluasi dari model-model yang digunakan pada rentang horizon tersebut.</p>
+</section>
+<section id="v3" hidden>
+ <div class="top"><div><h1>Dataset &amp; Retraining</h1><p>Data diterima otomatis dari perangkat IoT dan disusun menjadi dataset oleh sistem</p></div><div class="live" id="dsInfo"></div></div>
+ <div class="dsk">
+  <div class="card kpi"><div class="t">INTERVAL DATA</div><div class="n">5 menit</div><div class="s">diterima real-time dari 9 perangkat IoT</div></div>
+  <div class="card kpi"><div class="t">PERIODE PENGUMPULAN</div><div class="n">7 hari</div><div class="s">dataset disusun otomatis setelah periode terpenuhi</div></div>
+  <div class="card kpi"><div class="t">TARGET DATA / PERANGKAT</div><div class="n">2.016</div><div class="s">7 hari × 288 data per hari</div></div>
+  <div class="card kpi"><div class="t">DATASET AKTIF</div><div class="n" id="dsAct"></div><div class="s">baris × kolom</div></div>
+ </div>
+ <section class="card" style="margin-bottom:16px"><h2 class="sec">Alur otomatis</h2><p class="hint">Tanpa unggah dataset manual: seluruh proses berjalan oleh sistem</p>
+  <div class="flow">
+   <div class="step"><b>Perangkat IoT</b><span>Sensor suhu, kelembapan, dan CO₂ mengirim data setiap 5 menit.</span></div>
+   <div class="step"><b>Penerimaan real-time</b><span>Sistem menerima dan menyimpan data masuk secara otomatis.</span></div>
+   <div class="step"><b>Pengumpulan 7 hari</b><span>Data dikumpulkan selama satu minggu per periode.</span></div>
+   <div class="step"><b>Dataset terbentuk</b><span>Data yang terkumpul disusun otomatis menjadi dataset.</span></div>
+   <div class="step"><b>Retraining berkala</b><span>Model dilatih ulang dengan data terbaru tanpa intervensi manual.</span></div>
+  </div></section>
+ <section class="card"><h2 class="sec">Progres pengumpulan periode berjalan</h2><p class="hint" id="dsAvg"></p>
+  <div class="tw"><table class="dv"><thead><tr><th>Perusahaan</th><th>Kumbung</th><th>Data terkumpul</th><th>Status</th></tr></thead><tbody id="dsBody"></tbody></table></div>
+  <p class="note">Angka pada tabel ini adalah data ilustrasi. Hubungkan dengan data penerimaan IoT yang sebenarnya melalui API.</p></section>
+</section>
+</main>
+</div>
+<div id="tip"></div>
+<script>
+const CO={"Bara Alam Sejahtera":2,"Jamur Restu Bunda":4,"Subur Makmur Baru":3};
+const G={
+ short:{t:"Jangka Pendek",r:"5, 10, 15, 20, 25, 30 menit",h:["+5 mnt","+10 mnt","+15 mnt","+20 mnt","+25 mnt","+30 mnt"],
+  m:{t:"XGBoost + XGBoost Tuned",h:"XGBoost + LightGBM",c:"XGBoost + LightGBM"},end:{t:29.2,h:86,c:1010},K:{rmse:4.3914,mae:3.5961,r2:.9553,mape:.77}},
+ mid:{t:"Jangka Menengah",r:"1, 3, 6 jam",h:["+1 jam","+3 jam","+6 jam"],
+  m:{t:"XGBoost",h:"XGBoost",c:"XGBoost + CatBoost"},end:{t:30.6,h:78.5,c:1120},K:{rmse:3.5461,mae:2.8418,r2:.9822,mape:.60}},
+ long:{t:"Jangka Panjang",r:"1, 3, 7 hari",h:["+1 hari","+3 hari","+7 hari"],
+  m:{t:"XGBoost + CatBoost",h:"XGBoost + CatBoost",c:"XGBoost + CatBoost"},end:{t:27.4,h:84,c:1560},K:{rmse:1.9861,mae:1.3845,r2:.9854,mape:.34}}};
+const P={
+ t:{col:"#e8833a",n:"Suhu",u:"°C",now:27.1,lo:16,hi:32,ok:[22,28],w:[18,30],d:1},
+ h:{col:"#2f8fd8",n:"Kelembapan",u:"%",now:87,lo:66,hi:100,ok:[80,90],w:[70,98],d:0},
+ c:{col:"#7c5cc4",n:"CO₂",u:" ppm",now:920,lo:300,hi:1700,ok:[500,1000],w:[1,1500],d:0}};
+const ACT={
+ t:{hi:"Nyalakan Exhaust Fan",lo:"Matikan Exhaust Fan &amp; minimalkan pertukaran udara"},
+ h:{hi:"Nyalakan Exhaust Fan",lo:"Nyalakan Sprayer Water"},
+ c:{hi:"Nyalakan Exhaust Fan",lo:"Kurangi ventilasi &amp; evaluasi sirkulasi udara"}};
+const ST={ok:["Normal","●"],warn:["Peringatan","▲"],crit:["Kritis","■"]};
+function status(k,v){const p=P[k];if(v<p.w[0]||v>p.w[1])return"crit";if(v<p.ok[0]||v>p.ok[1])return"warn";return"ok"}
+const $=i=>document.getElementById(i);let gk="short";
+const coS=$("co"),kuS=$("ku");
+Object.keys(CO).forEach(c=>coS.add(new Option(c,c)));
+function fillKu(){kuS.innerHTML="";for(let i=1;i<=CO[coS.value];i++)kuS.add(new Option("Kumbung "+i,i))}
+fillKu();
+coS.onchange=()=>{fillKu();draw()};kuS.onchange=draw;
+$("hz").innerHTML=Object.keys(G).map(k=>`<button data-k="${k}"><b>${G[k].t}</b><small>${G[k].r}</small></button>`).join("");
+$("hz").onclick=e=>{const b=e.target.closest("button");if(b){gk=b.dataset.k;draw()}};
+
+function series(k){
+ const g=G[gk],n=g.h.length,seed=Object.keys(CO).indexOf(coS.value)*3+ +kuS.value;
+ const off=((seed%3)-1)*(k=="t"?.3:k=="h"?.8:25),now=P[k].now+off,end=g.end[k]+off,out=[];
+ for(let i=0;i<n;i++){const f=(i+1)/n,e=f*f*(3-2*f)*.6+f*.4;
+  out.push(+(now+(end-now)*e+Math.sin(i*1.7+seed)*(k=="c"?18:k=="t"?.15:.5)).toFixed(P[k].d))}
+ const hist=[3,2,1].map(j=>+(now-Math.sin(j*2+seed)*(k=="c"?25:k=="t"?.25:.7)).toFixed(P[k].d));
+ return{now:+now.toFixed(P[k].d),hist,fc:out}}
+
+function chart(k,s){
+ const g=G[gk],p=P[k],W=600,H=230,L=48,R=12,T=12,B=34,hl=["-15","-10","-5"];
+ const lab=[...hl.map(x=>x+(gk=="short"?" mnt":"")),"Kini",...g.h];
+ const vals=[...s.hist,s.now,...s.fc],N=vals.length;
+ const X=i=>L+(W-L-R)*i/(N-1),Y=v=>T+(H-T-B)*(1-(v-p.lo)/(p.hi-p.lo));
+ let o=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik forecast ${p.n}">`;
+ o+=`<rect x="${L}" y="${Y(p.ok[1])}" width="${W-L-R}" height="${Y(p.ok[0])-Y(p.ok[1])}" fill="var(--band)"/>`;
+ [p.ok[0],p.ok[1]].forEach(v=>o+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--ok)" stroke-dasharray="3 4" opacity=".6"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`);
+ [p.w[0],p.w[1]].forEach(v=>{if(v>p.lo&&v<p.hi)o+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--crit)" stroke-dasharray="2 5" opacity=".55"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" style="fill:var(--crit)">${v}</text>`});
+ const pts=i=>`${X(i)},${Y(vals[i])}`;
+ o+=`<polyline fill="none" stroke="${p.col}" stroke-width="2.5" points="${[0,1,2,3].map(pts).join(" ")}"/>`;
+ o+=`<polyline fill="none" stroke="${p.col}" stroke-width="2.5" stroke-dasharray="6 5" points="${vals.map((_,i)=>i).slice(3).map(pts).join(" ")}"/>`;
+ o+=`<line x1="${X(3)}" x2="${X(3)}" y1="${T}" y2="${H-B}" stroke="var(--line)" stroke-width="1.5"/>`;
+ vals.forEach((v,i)=>{const st=status(k,v),c=st=="ok"?p.col:`var(--${st})`,fc=i>3;
+  o+=`<circle cx="${X(i)}" cy="${Y(v)}" r="${i==3?5:fc?5:3.5}" fill="${fc||i==3?c:"var(--card)"}" stroke="${c}" stroke-width="2"/>`;
+  o+=`<circle class="hit" data-k="${k}" data-i="${i}" cx="${X(i)}" cy="${Y(v)}" r="14" fill="transparent" tabindex="0"/>`;
+  if(N<=10||i%2==3%2||i==3)o+=`<text x="${X(i)}" y="${H-12}" text-anchor="middle">${lab[i]}</text>`});
+ return o+"</svg>"}
+
+const mdl=k=>G[gk].m[k];
+function draw(){
+ const g=G[gk],S={t:series("t"),h:series("h"),c:series("c")};
+ document.querySelectorAll("#hz button").forEach(b=>b.classList.toggle("on",b.dataset.k==gk));
+ $("sub").textContent=`${coS.value} – Kumbung ${kuS.value} · ${g.t} (${g.r})`;
+ const K=g.K;
+ $("kpis").innerHTML=[["AVG RMSE",K.rmse.toFixed(4),"Semakin kecil semakin baik"],["AVG MAE",K.mae.toFixed(4),"Semakin kecil semakin baik"],["AVG R²",K.r2.toFixed(4),"Semakin mendekati 1 semakin baik"],["AVG MAPE",K.mape.toFixed(2)+"%","Rata-rata persentase error"]]
+  .map(a=>`<div class="card kpi"><div class="t">${a[0]}</div><div class="n">${a[1]}</div><div class="s">${a[2]}</div><div class="s">Rata-rata model, horizon ${g.r}</div></div>`).join("");
+ $("charts").innerHTML=Object.keys(P).map(k=>`<div class="card ch ${k}"><h3>${P[k].n}<span class="now">Kini ${S[k].now}${P[k].u}</span></h3>${chart(k,S[k])}
+  <div class="model">Model: <b>${mdl(k)}</b></div><div class="leg">Garis putus-putus = hasil forecast · area hijau = rentang normal</div></div>`).join("");
+ let th=`<tr><th>Horizon</th>${Object.keys(P).map(k=>`<th>${P[k].n}<br><small style="font-weight:400">${mdl(k)}</small></th>`).join("")}</tr>`;
+ g.h.forEach((h,i)=>{th+=`<tr><td><b>${h}</b></td>`+Object.keys(P).map(k=>{const v=S[k].fc[i],s=status(k,v);return`<td>${v}${P[k].u}<span class="chip ${s}">${ST[s][1]} ${ST[s][0]}</span></td>`}).join("")+"</tr>"});
+ $("tb").innerHTML=th;
+ const rank={ok:0,warn:1,crit:2};let items=[];
+ Object.keys(P).forEach(k=>{let w="ok",at=-1;S[k].fc.forEach((v,i)=>{const s=status(k,v);if(rank[s]>rank[w]){w=s;at=i}});
+  if(w=="ok")items.push({s:"ok",k,t:`${P[k].n} aman`,d:`Seluruh prediksi ${g.t.toLowerCase()} berada pada rentang normal.`,a:null});
+  else{const v=S[k].fc[at],dir=v>P[k].ok[1]?"hi":"lo";
+   items.push({s:w,k,t:`${P[k].n} diprediksi ${dir=="hi"?"terlalu tinggi":"terlalu rendah"} (${ST[w][0]})`,d:`Mencapai ${v}${P[k].u} pada ${g.h[at]}.`,a:ACT[k][dir]})}});
+ items.sort((a,b)=>rank[b.s]-rank[a.s]);
+ $("insub").textContent="Tindakan otomatis berdasarkan kondisi prediksi.";
+ $("ins").innerHTML=items.map(x=>`<div class="it ${x.s}"><b>${ST[x.s][1]} ${x.t}</b><span>${x.d}</span>${x.a?`<br><span class="act">⚡ ${x.a}</span>`:""}</div>`).join("");
+ bind(S)}
+
+const tip=$("tip");
+function bind(S){document.querySelectorAll(".hit").forEach(c=>{
+ const show=e=>{const k=c.dataset.k,i=+c.dataset.i,v=[...S[k].hist,S[k].now,...S[k].fc][i],s=status(k,v),isF=i>3,r=c.getBoundingClientRect();
+  tip.innerHTML=`<b>${P[k].n}: ${v}${P[k].u}</b><br>${i<3?"Data aktual":i==3?"Kondisi saat ini":"Forecast "+G[gk].h[i-4]}<br>${ST[s][0]}${isF?`<br>Model: ${mdl(k)}`:""}`;
+  tip.style.left=Math.min(r.left+16,innerWidth-230)+"px";tip.style.top=Math.max(8,r.top-70)+"px";tip.style.opacity=1};
+ c.onmouseenter=show;c.onfocus=show;c.onmouseleave=c.onblur=()=>tip.style.opacity=0})}
+draw();
+const EV=[["t","Temperature","XGBoost + XGBoost Tuned","5, 10, 15, 20, 25, 30 Menit","0.0867","0.0674","0.9971","0.28%"],["t","Temperature","XGBoost","1, 3, 6 Jam","0.1114","0.0842","0.9952","0.36%"],["t","Temperature","XGBoost + CatBoost","1, 3, 7 Hari","0.1277","0.1017","0.97","0.43%"],
+["h","Humidity","XGBoost + LightGBM","5, 10, 15, 20, 25, 30 Menit","0.619","0.5131","0.8949","0.60%"],["h","Humidity","XGBoost","1, 3, 6 Jam","0.3213","0.2563","0.969","0.30%"],["h","Humidity","XGBoost + CatBoost","1, 3, 7 Hari","0.0815","0.0645","0.9961","0.07%"],
+["c","Carbondioxide (CO2)","XGBoost + LightGBM","5, 10, 15, 20, 25, 30 Menit","12.4683","10.2077","0.9738","1.43%"],["c","Carbondioxide (CO2)","XGBoost + CatBoost","1, 3, 6 Jam","10.2057","8.185","0.9824","1.15%"],["c","Carbondioxide (CO2)","XGBoost + CatBoost","1, 3, 7 Hari","5.749","3.9873","0.99","0.53%"]];
+$("ev").innerHTML="<tr>"+["Parameter","Model yang Digunakan","Rentang Horizon","Avg RMSE","Avg MAE","Avg R²","Avg MAPE"].map(h=>`<th>${h}</th>`).join("")+"</tr>"+EV.map(r=>`<tr class="r-${r[0]}">${r.slice(1).map(c=>`<td>${c}</td>`).join("")}</tr>`).join("");
+let DS={rows:273453,cols:8};
+const fmt=n=>n.toLocaleString("id-ID");
+function renderEvk(){$("evk").innerHTML=[["TOTAL MODEL DI-TRAINING","9","3 parameter × 3 horizon"],["SHAPE DATASET",fmt(DS.rows)+" × "+DS.cols,"baris × kolom ("+fmt(DS.rows)+" baris, "+DS.cols+" kolom)"],["ALGORITMA DIGUNAKAN","4","XGBoost, XGBoost Tuned, LightGBM, CatBoost"],["PERANGKAT IoT","9","di 3 perusahaan · data tiap 5 menit"]].map(a=>`<div class="card kpi"><div class="t">${a[0]}</div><div class="n">${a[1]}</div><div class="s">${a[2]}</div></div>`).join("");
+ $("dsInfo").textContent="Dataset aktif: "+fmt(DS.rows)+" baris × "+DS.cols+" kolom";$("dsAct").textContent=fmt(DS.rows)+" × "+DS.cols}
+renderEvk();
+document.querySelectorAll("aside button[data-v]").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("aside button[data-v]").forEach(x=>{x.classList.toggle("on",x==b);x==b?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current")});
+ ["v1","v2","v3"].forEach(v=>$(v).hidden=b.dataset.v!=v)});
+
+/* ===== Dataset otomatis ===== */
+const TARGET=7*24*12; /* 2.016 data per perangkat per periode (5 menit × 7 hari) */
+/* DATA ILUSTRASI: ganti DEVS dengan respons API jumlah data yang sudah diterima per kumbung */
+const FR=[.74,.74,.73,.74,.72,.74,.74,.73,.71];let ki=0;const DEVS=[];
+Object.entries(CO).forEach(([c,n])=>{for(let i=1;i<=n;i++)DEVS.push({c,k:i,n:Math.round(TARGET*FR[ki++])})});
+function renderDevs(){
+ $("dsBody").innerHTML=DEVS.map(d=>{const pc=Math.min(100,d.n/TARGET*100),ok=d.n>=TARGET;
+  return `<tr><td>${d.c}</td><td>Kumbung ${d.k}</td><td><div class="pc"><div class="bar" role="progressbar" aria-valuenow="${pc.toFixed(0)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pc.toFixed(1)}%"></i></div><small>${fmt(d.n)} / ${fmt(TARGET)}</small></div></td><td><span class="chip ${ok?"ok":"run"}">${ok?"● Dataset siap":"◔ Mengumpulkan"}</span></td></tr>`}).join("");
+ const avg=DEVS.reduce((a,d)=>a+Math.min(1,d.n/TARGET),0)/DEVS.length*100;
+ $("dsAvg").textContent="Rata-rata progres "+avg.toFixed(0)+"% dari target "+fmt(TARGET)+" data per perangkat. Dataset dibentuk otomatis setelah periode 7 hari terpenuhi."}
+renderDevs();
+</script>
+</body>
+</html>

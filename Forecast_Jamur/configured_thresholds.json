@@ -1,0 +1,170 @@
+{
+  "temperature": {
+    "1": {
+      "min_kritis": 18,
+      "min_peringatan": 22,
+      "maks_peringatan": 28,
+      "maks_kritis": 30
+    },
+    "4": {
+      "min_kritis": 18,
+      "min_peringatan": 22,
+      "maks_peringatan": 28,
+      "maks_kritis": 30
+    },
+    "5": {
+      "min_kritis": 18,
+      "min_peringatan": 22,
+      "maks_peringatan": 28,
+      "maks_kritis": 30
+    },
+    "6": {
+      "min_kritis": 18,
+      "min_peringatan": 22,
+      "maks_peringatan": 28,
+      "maks_kritis": 30
+    },
+    "7": {
+      "min_kritis": 18,
+      "min_peringatan": 22,
+      "maks_peringatan": 28,
+      "maks_kritis": 30
+    },
+    "8": {
+      "min_kritis": 18,
+      "min_peringatan": 22,
+      "maks_peringatan": 28,
+      "maks_kritis": 30
+    },
+    "9": {
+      "min_kritis": 18,
+      "min_peringatan": 22,
+      "maks_peringatan": 28,
+      "maks_kritis": 30
+    },
+    "10": {
+      "min_kritis": 18,
+      "min_peringatan": 22,
+      "maks_peringatan": 28,
+      "maks_kritis": 30
+    },
+    "11": {
+      "min_kritis": 18,
+      "min_peringatan": 22,
+      "maks_peringatan": 28,
+      "maks_kritis": 30
+    }
+  },
+  "humidity": {
+    "1": {
+      "min_kritis": 70,
+      "min_peringatan": 80,
+      "maks_peringatan": 90,
+      "maks_kritis": 98
+    },
+    "4": {
+      "min_kritis": 70,
+      "min_peringatan": 80,
+      "maks_peringatan": 90,
+      "maks_kritis": 98
+    },
+    "5": {
+      "min_kritis": 70,
+      "min_peringatan": 80,
+      "maks_peringatan": 90,
+      "maks_kritis": 98
+    },
+    "6": {
+      "min_kritis": 70,
+      "min_peringatan": 80,
+      "maks_peringatan": 90,
+      "maks_kritis": 98
+    },
+    "7": {
+      "min_kritis": 70,
+      "min_peringatan": 80,
+      "maks_peringatan": 90,
+      "maks_kritis": 98
+    },
+    "8": {
+      "min_kritis": 70,
+      "min_peringatan": 80,
+      "maks_peringatan": 90,
+      "maks_kritis": 98
+    },
+    "9": {
+      "min_kritis": 70,
+      "min_peringatan": 80,
+      "maks_peringatan": 90,
+      "maks_kritis": 98
+    },
+    "10": {
+      "min_kritis": 70,
+      "min_peringatan": 80,
+      "maks_peringatan": 90,
+      "maks_kritis": 98
+    },
+    "11": {
+      "min_kritis": 70,
+      "min_peringatan": 80,
+      "maks_peringatan": 90,
+      "maks_kritis": 98
+    }
+  },
+  "carbondioxide": {
+    "1": {
+      "min_kritis": 1,
+      "min_peringatan": 500,
+      "maks_peringatan": 1000,
+      "maks_kritis": 1500
+    },
+    "4": {
+      "min_kritis": 1,
+      "min_peringatan": 500,
+      "maks_peringatan": 1000,
+      "maks_kritis": 1500
+    },
+    "5": {
+      "min_kritis": 1,
+      "min_peringatan": 500,
+      "maks_peringatan": 1000,
+      "maks_kritis": 1500
+    },
+    "6": {
+      "min_kritis": 1,
+      "min_peringatan": 500,
+      "maks_peringatan": 1000,
+      "maks_kritis": 1500
+    },
+    "7": {
+      "min_kritis": 1,
+      "min_peringatan": 500,
+      "maks_peringatan": 1000,
+      "maks_kritis": 1500
+    },
+    "8": {
+      "min_kritis": 1,
+      "min_peringatan": 500,
+      "maks_peringatan": 1000,
+      "maks_kritis": 1500
+    },
+    "9": {
+      "min_kritis": 1,
+      "min_peringatan": 500,
+      "maks_peringatan": 1000,
+      "maks_kritis": 1500
+    },
+    "10": {
+      "min_kritis": 1,
+      "min_peringatan": 500,
+      "maks_peringatan": 1000,
+      "maks_kritis": 1500
+    },
+    "11": {
+      "min_kritis": 1,
+      "min_peringatan": 500,
+      "maks_peringatan": 1000,
+      "maks_kritis": 1500
+    }
+  }
+}

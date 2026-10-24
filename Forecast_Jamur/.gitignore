@@ -1,0 +1,15 @@
+# Rahasia: API key NVIDIA dll. Bagikan lewat .env.example (tanpa nilai), jangan .env
+.env
+.env.*
+!.env.example
+
+# File sementara SQLite (isi sudah digabung ke fungisense.db; fungisense.db sendiri IKUT di-push)
+fungisense.db-shm
+fungisense.db-wal
+*.db-journal
+
+# Cache & sistem
+__pycache__/
+*.pyc
+.DS_Store
+.ipynb_checkpoints/

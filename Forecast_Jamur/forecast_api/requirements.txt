@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+pandas
+numpy
+joblib
+scikit-learn
+xgboost
+lightgbm
+catboost
+openai
+python-dotenv
+pypdf
