@@ -150,7 +150,7 @@ Sistem ini dikembangkan oleh dua **AI Engineer** di tim Greenhouse Monitoring Fu
 
 | AI Engineer | Notebook | Fokus Kerja |
 |---|---|---|
-| **Nazril** | `Forecast_Model1.ipynb` | Perbandingan menyeluruh 6 algoritma (Linear Regression, Random Forest, XGBoost, XGBoost Tuned, LightGBM, LSTM) untuk membuktikan pilihan model produksi secara empiris; model produksi multi-horizon 5 menit–3 hari; breakdown performa per kumbung/perusahaan; evaluasi MAPE eksplisit; confidence interval (quantile regression); model versioning & `retrain_all()`; dashboard Streamlit prototipe |
+| **AI Engineer 1** | `Forecast_Model1.ipynb` | Perbandingan menyeluruh 6 algoritma (Linear Regression, Random Forest, XGBoost, XGBoost Tuned, LightGBM, LSTM) untuk membuktikan pilihan model produksi secara empiris; model produksi multi-horizon 5 menit–3 hari; breakdown performa per kumbung/perusahaan; evaluasi MAPE eksplisit; confidence interval (quantile regression); model versioning & `retrain_all()`; dashboard Streamlit prototipe |
 | **Nadia Nafista** | `Forecast_Model2.ipynb` | Model CatBoost dengan cakupan horizon terpanjang di proyek ini (hingga 30 hari), pipeline preprocessing & gap detection independen, sistem klasifikasi status alert (AMAN/WASPADA/BAHAYA) multi-horizon, fungsi backend `predict_status_multi_horizon()`, dashboard ringkas lintas perusahaan |
 
 Kedua notebook memakai **sumber data mentah yang sama** (`data-1785322750352.csv`), sehingga hasilnya bisa dibandingkan secara adil dan digabung menjadi satu rekomendasi model yang solid, bukan dua proyek terpisah yang kebetulan mirip.
@@ -396,7 +396,7 @@ Selain itu tersedia **dashboard web Fungi-Sense** (`forecast_api/static/dashboar
 
 ```
 .
-├── Forecast_Model1.ipynb                    # Notebook Nazril (XGBoost dkk, 5 menit-3 hari)
+├── Forecast_Model1.ipynb                    # Notebook XGBoost dkk (5 menit-3 hari)
 ├── Forecast_Model2.ipynb                    # Notebook Nadia (CatBoost, 5 menit-30 hari + alert)
 ├── app.py                                   # Dashboard prototipe Streamlit
 ├── forecast_api/                            # API forecast (FastAPI) + dashboard Fungi-Sense
@@ -439,7 +439,7 @@ Selain itu tersedia **dashboard web Fungi-Sense** (`forecast_api/static/dashboar
 
 ## Cara Menjalankan
 
-**`Forecast_Model1.ipynb` (Nazril):**
+**`Forecast_Model1.ipynb`:**
 1. Buka di Google Colab (direkomendasikan untuk LSTM) atau Jupyter/VS Code lokal.
 2. Siapkan file data CSV sensor sesuai `DATA_FILENAME`.
 3. **Runtime > Run all**. ZIP artefak lengkap otomatis ter-download di sel paling akhir.
@@ -600,4 +600,4 @@ Model dari `Forecast_Model1.ipynb` disimpan **dua kali** setiap kali dilatih ata
 
 ---
 
-*Dikembangkan oleh AI Engineer Team, Greenhouse Monitoring, Fungi-Sense: **Nazril** dan **Nadia Nafista**, bekerja sebagai partner dengan pendekatan independen yang saling melengkapi untuk menghasilkan sistem forecasting yang lebih lengkap dan teruji dibanding hasil satu jalur eksperimen saja.*
+*Dikembangkan oleh AI Engineer Team, Greenhouse Monitoring, Fungi-Sense: dua AI Engineer, termasuk **Nadia Nafista**, bekerja sebagai partner dengan pendekatan independen yang saling melengkapi untuk menghasilkan sistem forecasting yang lebih lengkap dan teruji dibanding hasil satu jalur eksperimen saja.*

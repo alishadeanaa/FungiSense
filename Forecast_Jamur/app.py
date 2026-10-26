@@ -1438,4 +1438,4 @@ with tab_about:
             "Forecast_Model1.ipynb. Versi produksi jangka panjang direncanakan berjalan di "
             "Vercel dan Hugging Face; dashboard ini digunakan untuk keperluan simulasi dan presentasi."
         )
-        st.caption("Dikembangkan oleh tim AI Engineer (Nazril), Greenhouse Monitoring, Fungi-Sense.")
+        st.caption("Dikembangkan oleh tim AI Engineer, Greenhouse Monitoring, Fungi-Sense.")
