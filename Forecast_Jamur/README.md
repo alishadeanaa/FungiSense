@@ -4,7 +4,7 @@ Sistem forecasting kondisi lingkungan greenhouse (suhu, kelembapan, CO2) untuk f
 
 Proyek ini dibangun untuk menggantikan pendekatan monitoring yang murni **reaktif** (alert baru muncul setelah ambang batas terlewati) menjadi **proaktif**, dengan memprediksi kondisi lingkungan mulai dari 5 menit hingga 30 hari ke depan, sehingga tindakan pencegahan (menyalakan sprayer, exhaust fan, dsb) bisa diambil sebelum kondisi kritis terjadi.
 
-> **Status:** Revisi final. Dikembangkan oleh dua AI Engineer secara paralel dan independen, lalu hasilnya dikonsolidasikan dan diverifikasi silang. **Kedua notebook, `Forecast_Model1.ipynb` dan `Forecast_Model2.ipynb`, saling melengkapi dan sama-sama setara untuk dipakai di produksi**, bukan yang satu cadangan dari yang lain. Rekomendasi model final per parameter & horizon sudah ditetapkan dan siap diintegrasikan ke web.
+> **Status:** Revisi final. Dikembangkan oleh tim 4 orang (Alisha, Nadia Nafista, Dayinta, Nurin). Dua notebook forecasting dikerjakan secara paralel dan independen, lalu hasilnya dikonsolidasikan dan diverifikasi silang. **Kedua notebook, `Forecast_Model1.ipynb` dan `Forecast_Model2.ipynb`, saling melengkapi dan sama-sama setara untuk dipakai di produksi**, bukan yang satu cadangan dari yang lain. Rekomendasi model final per parameter & horizon sudah ditetapkan dan siap diintegrasikan ke web.
 
 ---
 
@@ -146,11 +146,11 @@ Solusi: **forecasting**, prediksi kondisi X menit/jam/hari ke depan, supaya tind
 
 ## Tim & Kontribusi
 
-Sistem ini dikembangkan oleh dua **AI Engineer** di tim Greenhouse Monitoring Fungi-Sense, bekerja secara paralel dengan pendekatan dan fokus horizon yang berbeda, lalu hasilnya disatukan lewat proses konsolidasi dan verifikasi silang:
+Sistem ini dikembangkan oleh tim Greenhouse Monitoring Fungi-Sense yang terdiri dari 4 orang: **Alisha**, **Nadia Nafista**, **Dayinta**, dan **Nurin**. Dua notebook forecasting dikerjakan secara paralel dengan pendekatan dan fokus horizon yang berbeda, lalu hasilnya disatukan lewat proses konsolidasi dan verifikasi silang:
 
-| AI Engineer | Notebook | Fokus Kerja |
+| Penyusun | Notebook | Fokus Kerja |
 |---|---|---|
-| **AI Engineer 1** | `Forecast_Model1.ipynb` | Perbandingan menyeluruh 6 algoritma (Linear Regression, Random Forest, XGBoost, XGBoost Tuned, LightGBM, LSTM) untuk membuktikan pilihan model produksi secara empiris; model produksi multi-horizon 5 menit–3 hari; breakdown performa per kumbung/perusahaan; evaluasi MAPE eksplisit; confidence interval (quantile regression); model versioning & `retrain_all()`; dashboard Streamlit prototipe |
+| **Tim Fungi-Sense** | `Forecast_Model1.ipynb` | Perbandingan menyeluruh 6 algoritma (Linear Regression, Random Forest, XGBoost, XGBoost Tuned, LightGBM, LSTM) untuk membuktikan pilihan model produksi secara empiris; model produksi multi-horizon 5 menit–3 hari; breakdown performa per kumbung/perusahaan; evaluasi MAPE eksplisit; confidence interval (quantile regression); model versioning & `retrain_all()`; dashboard Streamlit prototipe |
 | **Nadia Nafista** | `Forecast_Model2.ipynb` | Model CatBoost dengan cakupan horizon terpanjang di proyek ini (hingga 30 hari), pipeline preprocessing & gap detection independen, sistem klasifikasi status alert (AMAN/WASPADA/BAHAYA) multi-horizon, fungsi backend `predict_status_multi_horizon()`, dashboard ringkas lintas perusahaan |
 
 Kedua notebook memakai **sumber data mentah yang sama** (`data-1785322750352.csv`), sehingga hasilnya bisa dibandingkan secara adil dan digabung menjadi satu rekomendasi model yang solid, bukan dua proyek terpisah yang kebetulan mirip.
@@ -162,7 +162,7 @@ Ini poin penting yang perlu ditegaskan: **`Forecast_Model1.ipynb` dan `Forecast_
 - **`Forecast_Model1.ipynb` lebih kuat di horizon pendek-menengah (5 menit–3 hari)** karena melakukan perbandingan penuh 6 algoritma sehingga pemilihan model produksinya teruji secara empiris, bukan asumsi satu algoritma saja. Notebook ini juga satu-satunya yang punya breakdown per lokasi, confidence interval, dan model versioning, kebutuhan penting untuk operasional harian.
 - **`Forecast_Model2.ipynb` satu-satunya yang mencakup horizon 7 dan 30 hari**, plus punya sistem klasifikasi alert status yang sudah terintegrasi langsung ke output prediksi (bukan langkah terpisah). Untuk kebutuhan perencanaan jangka panjang dan sistem alert siap pakai, notebook ini yang jadi rujukan utama.
 
-Dengan kata lain: **kalau cuma dipakai satu, ada horizon atau kapabilitas yang hilang.** Justru karena dikerjakan independen oleh dua AI Engineer dengan sudut pendekatan berbeda, hasil akhirnya saling menutup celah satu sama lain, dan sistem final web idealnya memanggil **kombinasi model dari keduanya**, bukan memilih salah satu.
+Dengan kata lain: **kalau cuma dipakai satu, ada horizon atau kapabilitas yang hilang.** Justru karena dikerjakan independen dengan sudut pendekatan berbeda, hasil akhirnya saling menutup celah satu sama lain, dan sistem final web idealnya memanggil **kombinasi model dari keduanya**, bukan memilih salah satu.
 
 ## Rekomendasi Model Final (Dipakai di Web)
 
@@ -600,4 +600,4 @@ Model dari `Forecast_Model1.ipynb` disimpan **dua kali** setiap kali dilatih ata
 
 ---
 
-*Dikembangkan oleh AI Engineer Team, Greenhouse Monitoring, Fungi-Sense: dua AI Engineer, termasuk **Nadia Nafista**, bekerja sebagai partner dengan pendekatan independen yang saling melengkapi untuk menghasilkan sistem forecasting yang lebih lengkap dan teruji dibanding hasil satu jalur eksperimen saja.*
+*Dikembangkan oleh tim Greenhouse Monitoring Fungi-Sense: **Alisha**, **Nadia Nafista**, **Dayinta**, dan **Nurin**, bekerja sama dengan pendekatan independen yang saling melengkapi untuk menghasilkan sistem forecasting yang lebih lengkap dan teruji dibanding hasil satu jalur eksperimen saja.*
