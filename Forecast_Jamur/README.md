@@ -144,14 +144,14 @@ Aturan sederhana `if suhu > 28: nyalakan_fan` tidak cukup karena:
 
 Solusi: **forecasting**, prediksi kondisi X menit/jam/hari ke depan, supaya tindakan diambil *sebelum* kondisi kritis terjadi.
 
-## Tim & Kontribusi
+## Benchmarking
 
-Sistem ini dikembangkan oleh tim Greenhouse Monitoring Fungi-Sense yang terdiri dari 4 orang: **Alisha**, **Nadia Nafista**, **Dayinta**, dan **Nurin**. Dua notebook forecasting dikerjakan secara paralel dengan pendekatan dan fokus horizon yang berbeda, lalu hasilnya disatukan lewat proses konsolidasi dan verifikasi silang:
+Benchmarking dilakukan lewat dua notebook dengan pendekatan dan fokus horizon yang berbeda, lalu hasilnya disatukan lewat proses konsolidasi dan verifikasi silang:
 
-| Penyusun | Notebook | Fokus Kerja |
-|---|---|---|
-| **Tim Fungi-Sense** | `Forecast_Model1.ipynb` | Perbandingan menyeluruh 6 algoritma (Linear Regression, Random Forest, XGBoost, XGBoost Tuned, LightGBM, LSTM) untuk membuktikan pilihan model produksi secara empiris; model produksi multi-horizon 5 menit–3 hari; breakdown performa per kumbung/perusahaan; evaluasi MAPE eksplisit; confidence interval (quantile regression); model versioning & `retrain_all()`; dashboard Streamlit prototipe |
-| **Nadia Nafista** | `Forecast_Model2.ipynb` | Model CatBoost dengan cakupan horizon terpanjang di proyek ini (hingga 30 hari), pipeline preprocessing & gap detection independen, sistem klasifikasi status alert (AMAN/WASPADA/BAHAYA) multi-horizon, fungsi backend `predict_status_multi_horizon()`, dashboard ringkas lintas perusahaan |
+| Notebook | Fokus Kerja |
+|---|---|
+| `Forecast_Model1.ipynb` | Perbandingan menyeluruh 6 algoritma (Linear Regression, Random Forest, XGBoost, XGBoost Tuned, LightGBM, LSTM) untuk membuktikan pilihan model produksi secara empiris; model produksi multi-horizon 5 menit–3 hari; breakdown performa per kumbung/perusahaan; evaluasi MAPE eksplisit; confidence interval (quantile regression); model versioning & `retrain_all()`; dashboard Streamlit prototipe |
+| `Forecast_Model2.ipynb` | Model CatBoost dengan cakupan horizon terpanjang di proyek ini (hingga 30 hari), pipeline preprocessing & gap detection independen, sistem klasifikasi status alert (AMAN/WASPADA/BAHAYA) multi-horizon, fungsi backend `predict_status_multi_horizon()`, dashboard ringkas lintas perusahaan |
 
 Kedua notebook memakai **sumber data mentah yang sama** (`data-1785322750352.csv`), sehingga hasilnya bisa dibandingkan secara adil dan digabung menjadi satu rekomendasi model yang solid, bukan dua proyek terpisah yang kebetulan mirip.
 
@@ -396,7 +396,7 @@ Selain itu tersedia **dashboard web Fungi-Sense** (`forecast_api/static/dashboar
 
 ```
 .
-├── Forecast_Model1.ipynb                    # Notebook XGBoost dkk (5 menit-3 hari)
+├── Forecast_Model1.ipynb                    # Notebook Nadia (XGBoost dkk, 5 menit-3 hari)
 ├── Forecast_Model2.ipynb                    # Notebook Nadia (CatBoost, 5 menit-30 hari + alert)
 ├── app.py                                   # Dashboard prototipe Streamlit
 ├── forecast_api/                            # API forecast (FastAPI) + dashboard Fungi-Sense
@@ -439,7 +439,7 @@ Selain itu tersedia **dashboard web Fungi-Sense** (`forecast_api/static/dashboar
 
 ## Cara Menjalankan
 
-**`Forecast_Model1.ipynb`:**
+**`Forecast_Model1.ipynb` (Nadia):**
 1. Buka di Google Colab (direkomendasikan untuk LSTM) atau Jupyter/VS Code lokal.
 2. Siapkan file data CSV sensor sesuai `DATA_FILENAME`.
 3. **Runtime > Run all**. ZIP artefak lengkap otomatis ter-download di sel paling akhir.
@@ -600,4 +600,4 @@ Model dari `Forecast_Model1.ipynb` disimpan **dua kali** setiap kali dilatih ata
 
 ---
 
-*Dikembangkan oleh tim Greenhouse Monitoring Fungi-Sense: **Alisha**, **Nadia Nafista**, **Dayinta**, dan **Nurin**, bekerja sama dengan pendekatan independen yang saling melengkapi untuk menghasilkan sistem forecasting yang lebih lengkap dan teruji dibanding hasil satu jalur eksperimen saja.*
+*Dikembangkan oleh tim Greenhouse Monitoring Fungi-Sense: **Nadia Nafista** (benchmarking model), **Alisha** (API, simulasi 5 menit, RAG), serta **Dayinta** dan **Nurin** (desain & presentasi).*
