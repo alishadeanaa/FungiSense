@@ -89,6 +89,9 @@ def answer(question, device_id, history, impl):
         raise AssistantError(503, "NVIDIA_API_KEY belum diisi di Forecast_Jamur/.env")
     if not s["model"]:
         raise AssistantError(503, "NVIDIA_CHAT_MODEL belum diisi di Forecast_Jamur/.env")
+    if s["model"].startswith("nvapi-"):
+        raise AssistantError(503, "NVIDIA_CHAT_MODEL di .env berisi API key. Isi dengan nama model, "
+                                  "mis. nvidia/nemotron-3.5-lightning-30b-a3b (lihat .env.example).")
     client = OpenAI(api_key=s["api_key"], base_url=s["base_url"], timeout=60, max_retries=1)
 
     messages = [{"role": "system", "content": prompts.system_prompt()}]
