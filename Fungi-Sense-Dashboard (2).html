@@ -101,6 +101,15 @@ td{background:#f6faf7}
 .alert-human{margin-top:12px;padding:11px 14px;border-radius:9px;border-left:4px solid #2f8fd8;background:#eef7fe;font-size:13px;color:#123552}
 .alert-human.warn{border-left-color:var(--warn);background:#fff8eb;color:#5c3800}
 .alert-human.refill{border-left-color:var(--ok);background:#e8f7ee;color:#14301f;font-weight:500}
+.alert-human.crit{border-left-color:var(--crit);background:#fdecea;color:#5a1510;font-weight:500}
+.hw-box.fault{border-color:#c2332b;box-shadow:inset 0 0 0 1px #c2332b;background:#fff6f5}
+.fault-box{margin-top:8px;background:#fff;border:1px solid #e3b5b1;border-radius:8px;padding:9px 11px;font-size:12.5px;color:#5a1510;line-height:1.45}
+.fault-box ul{margin:4px 0 6px 18px;padding:0}
+.hw-actions{display:flex;justify-content:flex-end;margin-top:8px}
+.btn-sm{padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink);font:600 11.5px "Instrument Sans",sans-serif;cursor:pointer}
+.btn-sm:hover{background:#f4f7f5}
+.btn-sm.fix{border-color:var(--ok);color:#1b6b3c}
+.btn-sm.fix:hover{background:#e8f7ee}
 .log-box{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;max-height:135px;overflow-y:auto;font-size:12.5px}
 .log-box b{display:block;margin-bottom:4px;color:var(--ink)}
 .log-item{padding:4px 0;border-bottom:1px dashed var(--line);color:var(--mute)}
@@ -233,8 +242,36 @@ let tankLevel=60;
 let hwLogs=["Sistem otomasi MQTT aktif. Menunggu siklus pembaruan data tiap 5 detik..."];
 let humanMsg={type:"info",text:"ℹ️ Monitoring otomatis aktif: Tangki air sprayer (60%) & sensor feedback MQTT terhubung secara otomatis."};
 
+/* Deteksi kerusakan aktuator dari feedback sensor fisik.
+   fault = kondisi alat sebenarnya (disimulasikan, tidak diketahui sistem);
+   detected = kerusakan yang sudah terbaca: perintah ON tetapi sensor membaca 0. */
+const FAULT_RATE=0.04; // peluang kerusakan acak per siklus saat aktuator ON
+const DEV={
+ spray:{n:"Water Sprayer",code:"FAULT_NO_FLOW",topic:"sprayer/status",sensor:"YF-S201",zero:"0 L/mnt",
+  causes:["Pompa mati atau berjalan kering (dry run)","Nozzle tersumbat lumut/endapan mineral","Pipa bocor atau selang terlepas","Relay/driver pompa gagal"],
+  todo:"Periksa pompa dan bersihkan nozzle. Sambil menunggu perbaikan, lakukan penyiraman manual agar kelembapan tidak turun."},
+ fan:{n:"Exhaust Fan",code:"FAULT_NO_CURRENT",topic:"fan/status",sensor:"ACS712",zero:"0 A",
+  causes:["Lilitan motor putus atau motor terbakar","Kabel daya terlepas / sekring putus","Relay gagal menutup kontak","Kipas macet terhalang kotoran"],
+  todo:"Periksa kabel, sekring, dan relay kipas. Sambil menunggu perbaikan, buka ventilasi kumbung secara manual."}
+};
+let fault={spray:false,fan:false};
+let detected={spray:false,fan:false};
+let lastS=null;
+
+function simulateFault(d){
+ fault[d]=true;
+ addLog(`🧪 Simulasi kerusakan ${DEV[d].n} dipasang. Sistem menjalankan uji fungsi otomatis...`);
+ if(lastS)updateAndRenderHardware(lastS,false,d);
+}
+function markRepaired(d){
+ fault[d]=false;detected[d]=false;
+ addLog(`🔧 ${DEV[d].n} ditandai sudah diperbaiki operator. Feedback ${DEV[d].sensor} kembali dipantau normal.`);
+ humanMsg={type:"refill",text:`✅ ${DEV[d].n} sudah diperbaiki dan kembali beroperasi otomatis.`};
+ if(lastS)updateAndRenderHardware(lastS,false);
+}
+
 function nowTime(){return new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}
-function addLog(msg){hwLogs.unshift(`[${nowTime()}] ${msg}`);if(hwLogs.length>7)hwLogs.pop()}
+function addLog(msg){hwLogs.unshift(`[${nowTime()}] ${msg}`);if(hwLogs.length>10)hwLogs.pop()}
 
 function toggleStream(){
  isRunning=!isRunning;
@@ -320,8 +357,16 @@ function draw(isAutoTick=false){
  bind(S);
 }
 
+function faultBox(d){
+ if(!detected[d])return`<div class="hw-actions"><button class="btn-sm" onclick="simulateFault('${d}')">🧪 Simulasikan Rusak</button></div>`;
+ const x=DEV[d];
+ return`<div class="fault-box"><b>⛔ ${x.code}:</b> perintah ON terkirim, tetapi ${x.sensor} membaca ${x.zero}.<br>Kemungkinan penyebab:<ul>${x.causes.map(c=>`<li>${c}</li>`).join("")}</ul><b>Tindakan:</b> ${x.todo}
+  <div class="hw-actions"><button class="btn-sm fix" onclick="markRepaired('${d}')">✅ Tandai Sudah Diperbaiki</button></div></div>`;
+}
+
 /* Otomasi Hardware + Status Fisik MQTT Feedback */
-function updateAndRenderHardware(S,isAutoTick){
+function updateAndRenderHardware(S,isAutoTick,selfTest=null){
+ lastS=S;
  const maxT=Math.max(...S.t.fc);
  const minH=Math.min(...S.h.fc);
  const maxH=Math.max(...S.h.fc);
@@ -338,9 +383,24 @@ function updateAndRenderHardware(S,isAutoTick){
  if(fanTrigC)reasons.push(`CO₂ ${maxC} ppm (> 1.000 ppm)`);
 
  const sprayOn=minH<P.h.ok[0];
+ const cmdOn={spray:sprayOn,fan:fanOn};
+
+ // Kerusakan acak hanya muncul saat alat bekerja (perintah ON)
+ if(isAutoTick)["spray","fan"].forEach(d=>{if(cmdOn[d]&&!fault[d]&&Math.random()<FAULT_RATE)fault[d]=true});
+
+ // Deteksi: perintah ON (atau uji fungsi) tetapi sensor feedback membaca 0
+ const newFault=[];
+ ["spray","fan"].forEach(d=>{
+  if(fault[d]&&!detected[d]&&(cmdOn[d]||selfTest===d)){
+   detected[d]=true;newFault.push(d);
+   addLog(`⛔ ${DEV[d].code}: ${DEV[d].n} diperintah ON${selfTest===d?" (uji fungsi)":""} tetapi ${DEV[d].sensor} membaca ${DEV[d].zero}. Kemungkinan: ${DEV[d].causes.slice(0,2).join(" / ").toLowerCase()}.`);
+  }
+ });
 
  if(isAutoTick){
-  if(sprayOn){
+  if(sprayOn&&detected.spray){
+   addLog(`⛔ Water Sprayer masih rusak (${DEV.spray.code}). Air tangki tidak terpakai (${tankLevel}%), kelembapan tidak terkoreksi.`);
+  }else if(sprayOn){
    tankLevel=Math.max(0,tankLevel-20);
    if(tankLevel===0){
     addLog(`⚠️ TANGKI AIR HABIS (0% via JSN-SR04T) saat penyemprotan. Memicu katup Auto-Refill...`);
@@ -355,7 +415,9 @@ function updateAndRenderHardware(S,isAutoTick){
     humanMsg={type:"info",text:`💧 Water Sprayer menyemprot otomatis (Kelembapan ${minH}%). Kapasitas tangki saat ini ${tankLevel}%.`};
    }
   }
-  if(fanOn){
+  if(fanOn&&detected.fan){
+   addLog(`⛔ Exhaust Fan masih rusak (${DEV.fan.code}). Pemicu tidak tertangani: ${reasons.join(", ")}.`);
+  }else if(fanOn){
    addLog(`🌀 Exhaust Fan ON (ACS712: Arus Motor Terdeteksi) — Pemicu: ${reasons.join(", ")}.`);
   }
  }
@@ -363,11 +425,11 @@ function updateAndRenderHardware(S,isAutoTick){
  const tankClass=tankLevel===0?"empty":tankLevel<=20?"low":"";
 
  $("hwPanel").innerHTML=`
-  <div class="hw-box">
+  <div class="hw-box ${detected.spray?"fault":""}">
    <div>
     <div class="hw-head">
      <h3>💧 Water Sprayer (Mist Maker)</h3>
-     <span class="chip ${sprayOn?"ok":"off"}">${sprayOn?"● ON (Menyemprot)":"○ OFF (Standby)"}</span>
+     ${detected.spray?`<span class="chip crit">⛔ RUSAK</span>`:`<span class="chip ${sprayOn?"ok":"off"}">${sprayOn?"● ON (Menyemprot)":"○ OFF (Standby)"}</span>`}
     </div>
     <p class="hw-meta" style="margin:6px 0 10px">
      <b>Parameter pemicu:</b> Kelembapan terprediksi < 80% (Min forecast: <b>${minH}%</b>).<br>
@@ -381,17 +443,18 @@ function updateAndRenderHardware(S,isAutoTick){
      <div class="tank-bar"><div class="tank-fill ${tankClass}" style="width:${tankLevel}%"></div></div>
     </div>
     <div class="mqtt-fb">
-     <div><b>Status Fisik (MQTT Feedback):</b><br><span class="mqtt-tag">Sensor Aliran YF-S201 · sprayer/status</span></div>
-     <span class="chip ${sprayOn?"ok":"off"}">${sprayOn?"● Normal (Aliran Terdeteksi)":"○ Standby (0 L/mnt)"}</span>
+     <div><b>Status Fisik (MQTT Feedback):</b><br><span class="mqtt-tag">Sensor Aliran YF-S201 · sprayer/status${detected.spray?` → {"state":"FAULT_NO_FLOW","flow_lpm":0}`:""}</span></div>
+     ${detected.spray?`<span class="chip crit">⛔ FAULT_NO_FLOW (0 L/mnt)</span>`:`<span class="chip ${sprayOn?"ok":"off"}">${sprayOn?"● Normal (Aliran Terdeteksi)":"○ Standby (0 L/mnt)"}</span>`}
     </div>
+    ${faultBox("spray")}
    </div>
   </div>
 
-  <div class="hw-box">
+  <div class="hw-box ${detected.fan?"fault":""}">
    <div>
     <div class="hw-head">
      <h3>🌀 Exhaust Fan (Sirkulasi Udara)</h3>
-     <span class="chip ${fanOn?"ok":"off"}">${fanOn?"● ON (Menyala)":"○ OFF (Standby)"}</span>
+     ${detected.fan?`<span class="chip crit">⛔ RUSAK</span>`:`<span class="chip ${fanOn?"ok":"off"}">${fanOn?"● ON (Menyala)":"○ OFF (Standby)"}</span>`}
     </div>
     <p class="hw-meta" style="margin:6px 0 8px">
      <b>Status Deteksi:</b> ${fanOn?`Menyala otomatis karena <b>${reasons.join(", ")}</b>.`:"Standby — seluruh parameter dalam batas normal."}
@@ -402,14 +465,17 @@ function updateAndRenderHardware(S,isAutoTick){
      <li><span>CO₂ Maks. Forecast (> 1.000 ppm)</span><span class="chip ${fanTrigC?"warn":"off"}">${fanTrigC?`Terdeteksi (${maxC} ppm)`:"Normal"}</span></li>
     </ul>
     <div class="mqtt-fb">
-     <div><b>Status Fisik (MQTT Feedback):</b><br><span class="mqtt-tag">Sensor Arus ACS712 · fan/status</span></div>
-     <span class="chip ${fanOn?"ok":"off"}">${fanOn?"● Normal (Arus Motor Terdeteksi)":"○ Standby (0 A)"}</span>
+     <div><b>Status Fisik (MQTT Feedback):</b><br><span class="mqtt-tag">Sensor Arus ACS712 · fan/status${detected.fan?` → {"state":"FAULT_NO_CURRENT","current_a":0}`:""}</span></div>
+     ${detected.fan?`<span class="chip crit">⛔ FAULT_NO_CURRENT (0 A)</span>`:`<span class="chip ${fanOn?"ok":"off"}">${fanOn?"● Normal (Arus Motor Terdeteksi)":"○ Standby (0 A)"}</span>`}
     </div>
+    ${faultBox("fan")}
    </div>
   </div>
  `;
 
- $("humanBanner").innerHTML=`<div class="alert-human ${humanMsg.type}">${humanMsg.text}</div>`;
+ const faultAlerts=["spray","fan"].filter(d=>detected[d]).map(d=>
+  `<div class="alert-human crit">⛔ PERINGATAN KERUSAKAN KE OPERATOR: ${DEV[d].n} diperintah ON tetapi sensor ${DEV[d].sensor} membaca ${DEV[d].zero} (${DEV[d].code}). ${DEV[d].todo}</div>`).join("");
+ $("humanBanner").innerHTML=faultAlerts+`<div class="alert-human ${humanMsg.type}">${humanMsg.text}</div>`;
  $("hwLog").innerHTML=`<b>📋 Riwayat Aktivitas Otomatis & Notifikasi Operator:</b>`+hwLogs.map(l=>`<div class="log-item">${l}</div>`).join("");
 }
 

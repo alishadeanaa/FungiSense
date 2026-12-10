@@ -1,5 +1,5 @@
 # Kalibrasi Panduan Budidaya Jamur Tiram dengan Dashboard Fungi-Sense
-Dibuat otomatis 2026-12-11 00:37. Sumber panduan: Budidaya Jamur Tiram (PDF). Threshold dashboard berasal dari Skema ProSada (ditetapkan admin) dan tidak diubah; angka PDF dipakai sebagai target optimal.
+Dibuat otomatis 2026-12-11 00:43. Sumber panduan: Budidaya Jamur Tiram (PDF). Threshold dashboard berasal dari Skema ProSada (ditetapkan admin) dan tidak diubah; angka PDF dipakai sebagai target optimal.
 
 ## Perbandingan aturan
 
@@ -17,14 +17,5 @@ Dibuat otomatis 2026-12-11 00:37. Sumber panduan: Budidaya Jamur Tiram (PDF). Th
 
 | Kumbung | Rata-rata suhu | Suhu optimal PDF 25–26°C | Suhu Normal dashboard | Kelembapan ideal 80–90% | Titik risiko baglog kering | Kecenderungan |
 |---|---|---|---|---|---|---|
-| Bara Alam Sejahtera - Kumbung 1 | 24.96°C | 24.3% | 100.0% | 99.5% | 0 | lebih dingin dari optimal |
-| Bara Alam Sejahtera - Kumbung 2 | 24.87°C | 26.0% | 100.0% | 99.8% | 0 | lebih dingin dari optimal |
-| Jamur Restu Bunda - Kumbung 1 | 23.48°C | 13.6% | 76.0% | 100.0% | 0 | lebih dingin dari optimal |
-| Jamur Restu Bunda - Kumbung 2 | 23.4°C | 10.5% | 76.1% | 100.0% | 0 | lebih dingin dari optimal |
-| Jamur Restu Bunda - Kumbung 3 | 23.39°C | 12.4% | 75.9% | 100.0% | 0 | lebih dingin dari optimal |
-| Jamur Restu Bunda - Kumbung 4 | 23.45°C | 12.9% | 76.1% | 100.0% | 0 | lebih dingin dari optimal |
-| Subur Makmur Baru - Kumbung 1 | 26.41°C | 11.7% | 87.3% | 99.9% | 0 | lebih panas dari optimal |
-| Subur Makmur Baru - Kumbung 2 | 26.37°C | 13.0% | 88.9% | 99.2% | 0 | lebih panas dari optimal |
-| Subur Makmur Baru - Kumbung 3 | 26.33°C | 12.6% | 91.3% | 99.6% | 0 | lebih panas dari optimal |
 
 Catatan: kondisi bisa berstatus Normal di dashboard tetapi belum optimal menurut panduan (misalnya suhu 23°C: Normal, namun di bawah optimal 25–26°C).
