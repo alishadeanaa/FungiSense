@@ -23,7 +23,11 @@ aside .sp{flex:1}
 main{padding:28px clamp(14px,3vw,38px) 40px;min-width:0}
 .top{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-bottom:18px}
 .top h1{font-size:28px;font-weight:600}.top p{margin:2px 0 0;color:var(--mute)}
-.live{font-size:13px;color:var(--mute)}
+.live{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pulse{width:9px;height:9px;border-radius:50%;background:var(--ok);display:inline-block;animation:blink 1.4s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.btn-live{padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink);font:600 12px "Instrument Sans",sans-serif;cursor:pointer}
+.btn-live:hover{background:#e0f2e8;border-color:var(--brand)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(20,48,31,.06)}
 .filters{display:grid;grid-template-columns:1fr 1fr 2fr;gap:14px;margin-bottom:16px}
 label.l,span.l{display:block;font-size:12.5px;color:var(--mute);margin-bottom:6px;font-weight:500}
@@ -43,16 +47,18 @@ svg{width:100%;height:auto;display:block;overflow:visible}
 svg text{fill:var(--mute);font-size:11px;font-family:"Instrument Sans",sans-serif}
 .model{display:inline-block;margin-top:8px;font-size:12.5px;color:var(--ink);background:var(--tint);border:1px solid var(--line);padding:4px 10px;border-radius:99px}
 .leg{font-size:12px;color:var(--mute);margin-top:6px}
-.two{display:grid;grid-template-columns:1.7fr 1fr;gap:14px}
+.two{display:grid;grid-template-columns:1.7fr 1fr;gap:14px;margin-bottom:16px}
 .tw{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:560px}
+table{border-collapse:collapse;width:100%;min-width:650px}
 th,td{text-align:center;padding:10px 8px;border:1px solid #c5d8cb;font-size:14px;color:var(--rowink)}
 th{background:var(--navy);color:#fff;font-weight:600;font-size:13px}
 td{background:#f6faf7}
-.dt td:nth-child(2),.r-t td{background:var(--cb)}.dt td:nth-child(3),.r-h td{background:var(--ch)}.dt td:nth-child(4),.r-c td{background:var(--cc)}
+.dt td:nth-child(2),.r-t td{background:var(--cb)}.dt td:nth-child(3),.r-h td{background:var(--ch)}.dt td:nth-child(4),.r-c td{background:var(--cc)}.dt td:nth-child(5){background:#e9f6ee;font-weight:600}
 .chip{display:inline-flex;gap:5px;align-items:center;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;margin-left:6px;background:#fff}
-.chip.ok{color:#1b6b3c}.chip.warn{color:#8a5500}.chip.crit{color:#b02a22}
-.chip.ok{box-shadow:inset 0 0 0 1px #1b6b3c}.chip.warn{box-shadow:inset 0 0 0 1px #8a5500}.chip.crit{box-shadow:inset 0 0 0 1px #b02a22}
+.chip.ok{color:#1b6b3c;box-shadow:inset 0 0 0 1px #1b6b3c}
+.chip.warn{color:#8a5500;box-shadow:inset 0 0 0 1px #8a5500}
+.chip.crit{color:#b02a22;box-shadow:inset 0 0 0 1px #b02a22}
+.chip.off{color:#5f7a69;box-shadow:inset 0 0 0 1px #9eb5a6;background:#f4f7f5}
 .sec{margin:0 0 10px;font-size:17px}
 .ins h2{font-size:18px;margin-bottom:4px}.ins>p{margin:0 0 12px;color:var(--mute);font-size:13px}
 .it{border-left:4px solid var(--ok);background:var(--tint);border-radius:8px;padding:10px 12px;margin-bottom:10px}
@@ -74,7 +80,33 @@ td{background:#f6faf7}
 .bar{height:10px;background:#e3efe7;border-radius:99px;overflow:hidden;min-width:120px;flex:1}.bar i{display:block;height:100%;background:var(--brand);border-radius:99px}
 .pc{display:flex;align-items:center;gap:10px}.pc small{color:var(--mute);font-size:12.5px;white-space:nowrap}
 .chip.run{color:#1f5f8f;box-shadow:inset 0 0 0 1px #1f5f8f}
-@media(max-width:1100px){.charts,.two{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
+
+/* ===== CSS Simulasi Hardware & Feedback Sensor MQTT ===== */
+.hw-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+.hw-box{background:var(--tint);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.hw-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hw-head h3{font-size:15.5px;display:flex;align-items:center;gap:6px}
+.hw-meta{font-size:13px;color:var(--mute);line-height:1.45}
+.tank-wrap{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.tank-top{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;margin-bottom:6px}
+.tank-bar{height:14px;background:#e3efe7;border-radius:99px;overflow:hidden}
+.tank-fill{height:100%;background:#2f8fd8;transition:width .45s ease,background .35s ease;border-radius:99px}
+.tank-fill.low{background:#e8833a}
+.tank-fill.empty{background:#c2332b}
+.param-list{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:6px}
+.param-list li{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px}
+.mqtt-fb{margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px}
+.mqtt-fb b{color:var(--ink)}
+.mqtt-tag{font-family:monospace;font-size:11.5px;color:var(--mute)}
+.alert-human{margin-top:12px;padding:11px 14px;border-radius:9px;border-left:4px solid #2f8fd8;background:#eef7fe;font-size:13px;color:#123552}
+.alert-human.warn{border-left-color:var(--warn);background:#fff8eb;color:#5c3800}
+.alert-human.refill{border-left-color:var(--ok);background:#e8f7ee;color:#14301f;font-weight:500}
+.log-box{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;max-height:135px;overflow-y:auto;font-size:12.5px}
+.log-box b{display:block;margin-bottom:4px;color:var(--ink)}
+.log-item{padding:4px 0;border-bottom:1px dashed var(--line);color:var(--mute)}
+.log-item:last-child{border-bottom:0}
+
+@media(max-width:1100px){.charts,.two,.hw-grid{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;padding:8px 14px;justify-content:flex-start}.logo{margin:0 8px 0 0}aside .sp{flex:1}.filters{grid-template-columns:1fr}}
 </style>
 </head>
@@ -91,8 +123,12 @@ td{background:#f6faf7}
 <main>
 <section id="v1">
  <div class="top">
-  <div><h1>Dashboard Monitoring &amp; Forecasting</h1><p id="sub"></p></div>
-  <div class="live"><b></b>Data sensor tiap 5 menit</div>
+  <div><h1>Dashboard Monitoring & Forecasting</h1><p id="sub"></p></div>
+  <div class="live">
+   <span class="pulse" id="liveDot"></span>
+   <span id="liveTxt">Simulasi data berjalan otomatis tiap 5 detik (Siklus #1)</span>
+   <button class="btn-live" id="btnToggleLive" onclick="toggleStream()">⏸ Jeda</button>
+  </div>
  </div>
 
  <section class="card filters" aria-label="Filter">
@@ -108,18 +144,33 @@ td{background:#f6faf7}
  <section class="charts" id="charts"></section>
 
  <section class="two">
-  <div class="card"><h2 class="sec">Tabel hasil prediksi</h2><div class="tw"><table id="tb" class="dt"></table></div></div>
+  <div class="card"><h2 class="sec">Tabel hasil prediksi & Kualitas Jamur</h2><div class="tw"><table id="tb" class="dt"></table></div></div>
   <div class="card ins"><h2>AI Insight · Rekomendasi otomasi</h2><p id="insub"></p><div id="ins"></div></div>
  </section>
+
+ <!-- PANEL SIMULASI HARDWARE & FEEDBACK SENSOR MQTT -->
+ <section class="card" aria-label="Simulasi Hardware">
+  <div class="top" style="margin-bottom:8px">
+   <div>
+    <h2 class="sec" style="margin-bottom:2px">Simulasi Kontrol Hardware & Indikator Kumbung</h2>
+    <p class="hint" style="margin:0">Status aktuator, pemakaian air tangki, auto-refill, exhaust fan, dan umpan balik sensor fisik (MQTT) berjalan otomatis mengikuti aliran data forecast.</p>
+   </div>
+  </div>
+  <div class="hw-grid" id="hwPanel"></div>
+  <div id="humanBanner"></div>
+  <div class="log-box" id="hwLog"></div>
+ </section>
 </section>
+
 <section id="v2" hidden>
  <div class="top"><div><h1>Evaluasi Hasil Model</h1><p>Model terbaik per parameter dan rentang horizon</p></div></div>
  <section class="kpis" id="evk" aria-label="Ringkasan"></section>
  <div class="tw"><table id="ev"></table></div>
  <p class="note">Avg = rata-rata metrik evaluasi dari model-model yang digunakan pada rentang horizon tersebut.</p>
 </section>
+
 <section id="v3" hidden>
- <div class="top"><div><h1>Dataset &amp; Retraining</h1><p>Data diterima otomatis dari perangkat IoT dan disusun menjadi dataset oleh sistem</p></div><div class="live" id="dsInfo"></div></div>
+ <div class="top"><div><h1>Dataset & Retraining</h1><p>Data diterima otomatis dari perangkat IoT dan disusun menjadi dataset oleh sistem</p></div><div class="live" id="dsInfo"></div></div>
  <div class="dsk">
   <div class="card kpi"><div class="t">INTERVAL DATA</div><div class="n">5 menit</div><div class="s">diterima real-time dari 9 perangkat IoT</div></div>
   <div class="card kpi"><div class="t">PERIODE PENGUMPULAN</div><div class="n">7 hari</div><div class="s">dataset disusun otomatis setelah periode terpenuhi</div></div>
@@ -155,27 +206,61 @@ const P={
  h:{col:"#2f8fd8",n:"Kelembapan",u:"%",now:87,lo:66,hi:100,ok:[80,90],w:[70,98],d:0},
  c:{col:"#7c5cc4",n:"CO₂",u:" ppm",now:920,lo:300,hi:1700,ok:[500,1000],w:[1,1500],d:0}};
 const ACT={
- t:{hi:"Nyalakan Exhaust Fan",lo:"Matikan Exhaust Fan &amp; minimalkan pertukaran udara"},
+ t:{hi:"Nyalakan Exhaust Fan",lo:"Matikan Exhaust Fan & minimalkan pertukaran udara"},
  h:{hi:"Nyalakan Exhaust Fan",lo:"Nyalakan Sprayer Water"},
- c:{hi:"Nyalakan Exhaust Fan",lo:"Kurangi ventilasi &amp; evaluasi sirkulasi udara"}};
+ c:{hi:"Nyalakan Exhaust Fan",lo:"Kurangi ventilasi & evaluasi sirkulasi udara"}};
 const ST={ok:["Normal","●"],warn:["Peringatan","▲"],crit:["Kritis","■"]};
+const QUAL={
+ ok:["Kualitas jamur bagus","●"],
+ warn:["Kualitas jamur siaga","▲"],
+ crit:["Kualitas jamur menurun","■"]
+};
+
 function status(k,v){const p=P[k];if(v<p.w[0]||v>p.w[1])return"crit";if(v<p.ok[0]||v>p.ok[1])return"warn";return"ok"}
 const $=i=>document.getElementById(i);let gk="short";
 const coS=$("co"),kuS=$("ku");
 Object.keys(CO).forEach(c=>coS.add(new Option(c,c)));
 function fillKu(){kuS.innerHTML="";for(let i=1;i<=CO[coS.value];i++)kuS.add(new Option("Kumbung "+i,i))}
 fillKu();
-coS.onchange=()=>{fillKu();draw()};kuS.onchange=draw;
+coS.onchange=()=>{fillKu();draw(false)};kuS.onchange=()=>draw(false);
 $("hz").innerHTML=Object.keys(G).map(k=>`<button data-k="${k}"><b>${G[k].t}</b><small>${G[k].r}</small></button>`).join("");
-$("hz").onclick=e=>{const b=e.target.closest("button");if(b){gk=b.dataset.k;draw()}};
+$("hz").onclick=e=>{const b=e.target.closest("button");if(b){gk=b.dataset.k;draw(false)}};
+
+/* ===== State Simulasi Streaming & Otomasi Hardware ===== */
+let tick=1;
+let isRunning=true;
+let tankLevel=60;
+let hwLogs=["Sistem otomasi MQTT aktif. Menunggu siklus pembaruan data tiap 5 detik..."];
+let humanMsg={type:"info",text:"ℹ️ Monitoring otomatis aktif: Tangki air sprayer (60%) & sensor feedback MQTT terhubung secara otomatis."};
+
+function nowTime(){return new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}
+function addLog(msg){hwLogs.unshift(`[${nowTime()}] ${msg}`);if(hwLogs.length>7)hwLogs.pop()}
+
+function toggleStream(){
+ isRunning=!isRunning;
+ $("btnToggleLive").textContent=isRunning?"⏸ Jeda":"▶ Lanjut";
+ $("liveDot").style.background=isRunning?"var(--ok)":"var(--warn)";
+ $("liveTxt").textContent=isRunning?`Simulasi data berjalan otomatis tiap 5 detik (Siklus #${tick})`:`Simulasi dijeda sementara pada Siklus #${tick}`;
+}
 
 function series(k){
  const g=G[gk],n=g.h.length,seed=Object.keys(CO).indexOf(coS.value)*3+ +kuS.value;
- const off=((seed%3)-1)*(k=="t"?.3:k=="h"?.8:25),now=P[k].now+off,end=g.end[k]+off,out=[];
- for(let i=0;i<n;i++){const f=(i+1)/n,e=f*f*(3-2*f)*.6+f*.4;
-  out.push(+(now+(end-now)*e+Math.sin(i*1.7+seed)*(k=="c"?18:k=="t"?.15:.5)).toFixed(P[k].d))}
- const hist=[3,2,1].map(j=>+(now-Math.sin(j*2+seed)*(k=="c"?25:k=="t"?.25:.7)).toFixed(P[k].d));
- return{now:+now.toFixed(P[k].d),hist,fc:out}}
+ const phase=tick*0.85+seed;
+ const driftT=Math.sin(phase)*1.6;
+ const driftH=Math.cos(phase*0.9)*7.5;
+ const driftC=Math.sin(phase*0.75)*190;
+
+ const delta=k=="t"?driftT:k=="h"?driftH:driftC;
+ const now=+(P[k].now+delta*0.6).toFixed(P[k].d);
+ const end=+(g.end[k]+delta).toFixed(P[k].d);
+ const out=[];
+ for(let i=0;i<n;i++){
+  const f=(i+1)/n,e=f*f*(3-2*f)*.6+f*.4;
+  out.push(+(now+(end-now)*e+Math.sin(i*1.7+phase)*(k=="c"?22:k=="t"?.2:.6)).toFixed(P[k].d));
+ }
+ const hist=[3,2,1].map(j=>+(now-Math.sin(j*2+phase)*(k=="c"?28:k=="t"?.25:.8)).toFixed(P[k].d));
+ return{now,hist,fc:out};
+}
 
 function chart(k,s){
  const g=G[gk],p=P[k],W=600,H=230,L=48,R=12,T=12,B=34,hl=["-15","-10","-5"];
@@ -197,7 +282,8 @@ function chart(k,s){
  return o+"</svg>"}
 
 const mdl=k=>G[gk].m[k];
-function draw(){
+
+function draw(isAutoTick=false){
  const g=G[gk],S={t:series("t"),h:series("h"),c:series("c")};
  document.querySelectorAll("#hz button").forEach(b=>b.classList.toggle("on",b.dataset.k==gk));
  $("sub").textContent=`${coS.value} – Kumbung ${kuS.value} · ${g.t} (${g.r})`;
@@ -206,10 +292,22 @@ function draw(){
   .map(a=>`<div class="card kpi"><div class="t">${a[0]}</div><div class="n">${a[1]}</div><div class="s">${a[2]}</div><div class="s">Rata-rata model, horizon ${g.r}</div></div>`).join("");
  $("charts").innerHTML=Object.keys(P).map(k=>`<div class="card ch ${k}"><h3>${P[k].n}<span class="now">Kini ${S[k].now}${P[k].u}</span></h3>${chart(k,S[k])}
   <div class="model">Model: <b>${mdl(k)}</b></div><div class="leg">Garis putus-putus = hasil forecast · area hijau = rentang normal</div></div>`).join("");
- let th=`<tr><th>Horizon</th>${Object.keys(P).map(k=>`<th>${P[k].n}<br><small style="font-weight:400">${mdl(k)}</small></th>`).join("")}</tr>`;
- g.h.forEach((h,i)=>{th+=`<tr><td><b>${h}</b></td>`+Object.keys(P).map(k=>{const v=S[k].fc[i],s=status(k,v);return`<td>${v}${P[k].u}<span class="chip ${s}">${ST[s][1]} ${ST[s][0]}</span></td>`}).join("")+"</tr>"});
+
+ /* Tabel Prediksi + Kolom Prediksi Kualitas Jamur */
+ const rank={ok:0,warn:1,crit:2};
+ let th=`<tr><th>Horizon</th>${Object.keys(P).map(k=>`<th>${P[k].n}<br><small style="font-weight:400">${mdl(k)}</small></th>`).join("")}<th>Prediksi Kualitas Jamur<br><small style="font-weight:400">Gabungan 3 Aspek</small></th></tr>`;
+ g.h.forEach((h,i)=>{
+  let worst="ok";
+  const cells=Object.keys(P).map(k=>{
+   const v=S[k].fc[i],s=status(k,v);
+   if(rank[s]>rank[worst])worst=s;
+   return`<td>${v}${P[k].u}<span class="chip ${s}">${ST[s][1]} ${ST[s][0]}</span></td>`;
+  }).join("");
+  th+=`<tr><td><b>${h}</b></td>${cells}<td><span class="chip ${worst}">${QUAL[worst][1]} ${QUAL[worst][0]}</span></td></tr>`;
+ });
  $("tb").innerHTML=th;
- const rank={ok:0,warn:1,crit:2};let items=[];
+
+ let items=[];
  Object.keys(P).forEach(k=>{let w="ok",at=-1;S[k].fc.forEach((v,i)=>{const s=status(k,v);if(rank[s]>rank[w]){w=s;at=i}});
   if(w=="ok")items.push({s:"ok",k,t:`${P[k].n} aman`,d:`Seluruh prediksi ${g.t.toLowerCase()} berada pada rentang normal.`,a:null});
   else{const v=S[k].fc[at],dir=v>P[k].ok[1]?"hi":"lo";
@@ -217,7 +315,103 @@ function draw(){
  items.sort((a,b)=>rank[b.s]-rank[a.s]);
  $("insub").textContent="Tindakan otomatis berdasarkan kondisi prediksi.";
  $("ins").innerHTML=items.map(x=>`<div class="it ${x.s}"><b>${ST[x.s][1]} ${x.t}</b><span>${x.d}</span>${x.a?`<br><span class="act">⚡ ${x.a}</span>`:""}</div>`).join("");
- bind(S)}
+
+ updateAndRenderHardware(S,isAutoTick);
+ bind(S);
+}
+
+/* Otomasi Hardware + Status Fisik MQTT Feedback */
+function updateAndRenderHardware(S,isAutoTick){
+ const maxT=Math.max(...S.t.fc);
+ const minH=Math.min(...S.h.fc);
+ const maxH=Math.max(...S.h.fc);
+ const maxC=Math.max(...S.c.fc);
+
+ const fanTrigT=maxT>P.t.ok[1];
+ const fanTrigH=maxH>P.h.ok[1];
+ const fanTrigC=maxC>P.c.ok[1];
+ const fanOn=fanTrigT||fanTrigH||fanTrigC;
+
+ const reasons=[];
+ if(fanTrigT)reasons.push(`Suhu ${maxT}°C (> 28°C)`);
+ if(fanTrigH)reasons.push(`Kelembapan ${maxH}% (> 90%)`);
+ if(fanTrigC)reasons.push(`CO₂ ${maxC} ppm (> 1.000 ppm)`);
+
+ const sprayOn=minH<P.h.ok[0];
+
+ if(isAutoTick){
+  if(sprayOn){
+   tankLevel=Math.max(0,tankLevel-20);
+   if(tankLevel===0){
+    addLog(`⚠️ TANGKI AIR HABIS (0% via JSN-SR04T) saat penyemprotan. Memicu katup Auto-Refill...`);
+    tankLevel=100;
+    addLog(`✅ AUTO-REFILL SELESAI: Tangki air sprayer kembali penuh (100%).`);
+    humanMsg={type:"refill",text:`🔔 NOTIFIKASI KE OPERATOR: Tangki air sprayer habis (0%) setelah penyemprotan dan telah diisi ulang otomatis (Auto-Refill) ke 100%.`};
+   }else if(tankLevel<=20){
+    addLog(`⚠️ WARNING: Water Sprayer ON (YF-S201: Aliran Normal). Sisa air tangki ${tankLevel}% (hampir habis!).`);
+    humanMsg={type:"warn",text:`⚠️ PERINGATAN KE OPERATOR: Air tangki sprayer hampir habis (${tankLevel}%). Sistem akan melakukan Auto-Refill otomatis saat menyentuh 0%.`};
+   }else{
+    addLog(`💧 Water Sprayer ON (YF-S201: Aliran Terdeteksi). Sisa air tangki: ${tankLevel}%.`);
+    humanMsg={type:"info",text:`💧 Water Sprayer menyemprot otomatis (Kelembapan ${minH}%). Kapasitas tangki saat ini ${tankLevel}%.`};
+   }
+  }
+  if(fanOn){
+   addLog(`🌀 Exhaust Fan ON (ACS712: Arus Motor Terdeteksi) — Pemicu: ${reasons.join(", ")}.`);
+  }
+ }
+
+ const tankClass=tankLevel===0?"empty":tankLevel<=20?"low":"";
+
+ $("hwPanel").innerHTML=`
+  <div class="hw-box">
+   <div>
+    <div class="hw-head">
+     <h3>💧 Water Sprayer (Mist Maker)</h3>
+     <span class="chip ${sprayOn?"ok":"off"}">${sprayOn?"● ON (Menyemprot)":"○ OFF (Standby)"}</span>
+    </div>
+    <p class="hw-meta" style="margin:6px 0 10px">
+     <b>Parameter pemicu:</b> Kelembapan terprediksi < 80% (Min forecast: <b>${minH}%</b>).<br>
+     ${sprayOn?"Kelembapan di bawah ambang normal → penyemprotan otomatis aktif & mengurangi air tangki.":"Kelembapan dalam batas aman → sprayer standby (air tangki tidak berkurang)."}
+    </p>
+    <div class="tank-wrap">
+     <div class="tank-top">
+      <span>Kapasitas Tangki Air (Ultrasonic JSN-SR04T)</span>
+      <span style="color:${tankLevel<=20?"var(--crit)":"var(--ink)"}">${tankLevel}% ${tankLevel<=20?"(Hampir Habis!)":""}</span>
+     </div>
+     <div class="tank-bar"><div class="tank-fill ${tankClass}" style="width:${tankLevel}%"></div></div>
+    </div>
+    <div class="mqtt-fb">
+     <div><b>Status Fisik (MQTT Feedback):</b><br><span class="mqtt-tag">Sensor Aliran YF-S201 · sprayer/status</span></div>
+     <span class="chip ${sprayOn?"ok":"off"}">${sprayOn?"● Normal (Aliran Terdeteksi)":"○ Standby (0 L/mnt)"}</span>
+    </div>
+   </div>
+  </div>
+
+  <div class="hw-box">
+   <div>
+    <div class="hw-head">
+     <h3>🌀 Exhaust Fan (Sirkulasi Udara)</h3>
+     <span class="chip ${fanOn?"ok":"off"}">${fanOn?"● ON (Menyala)":"○ OFF (Standby)"}</span>
+    </div>
+    <p class="hw-meta" style="margin:6px 0 8px">
+     <b>Status Deteksi:</b> ${fanOn?`Menyala otomatis karena <b>${reasons.join(", ")}</b>.`:"Standby — seluruh parameter dalam batas normal."}
+    </p>
+    <ul class="param-list">
+     <li><span>Suhu Maks. Forecast (> 28°C)</span><span class="chip ${fanTrigT?"warn":"off"}">${fanTrigT?`Terdeteksi (${maxT}°C)`:"Normal"}</span></li>
+     <li><span>Kelembapan Maks. Forecast (> 90%)</span><span class="chip ${fanTrigH?"warn":"off"}">${fanTrigH?`Terdeteksi (${maxH}%)`:"Normal"}</span></li>
+     <li><span>CO₂ Maks. Forecast (> 1.000 ppm)</span><span class="chip ${fanTrigC?"warn":"off"}">${fanTrigC?`Terdeteksi (${maxC} ppm)`:"Normal"}</span></li>
+    </ul>
+    <div class="mqtt-fb">
+     <div><b>Status Fisik (MQTT Feedback):</b><br><span class="mqtt-tag">Sensor Arus ACS712 · fan/status</span></div>
+     <span class="chip ${fanOn?"ok":"off"}">${fanOn?"● Normal (Arus Motor Terdeteksi)":"○ Standby (0 A)"}</span>
+    </div>
+   </div>
+  </div>
+ `;
+
+ $("humanBanner").innerHTML=`<div class="alert-human ${humanMsg.type}">${humanMsg.text}</div>`;
+ $("hwLog").innerHTML=`<b>📋 Riwayat Aktivitas Otomatis & Notifikasi Operator:</b>`+hwLogs.map(l=>`<div class="log-item">${l}</div>`).join("");
+}
 
 const tip=$("tip");
 function bind(S){document.querySelectorAll(".hit").forEach(c=>{
@@ -225,7 +419,16 @@ function bind(S){document.querySelectorAll(".hit").forEach(c=>{
   tip.innerHTML=`<b>${P[k].n}: ${v}${P[k].u}</b><br>${i<3?"Data aktual":i==3?"Kondisi saat ini":"Forecast "+G[gk].h[i-4]}<br>${ST[s][0]}${isF?`<br>Model: ${mdl(k)}`:""}`;
   tip.style.left=Math.min(r.left+16,innerWidth-230)+"px";tip.style.top=Math.max(8,r.top-70)+"px";tip.style.opacity=1};
  c.onmouseenter=show;c.onfocus=show;c.onmouseleave=c.onblur=()=>tip.style.opacity=0})}
-draw();
+
+draw(false);
+
+setInterval(()=>{
+ if(!isRunning)return;
+ tick++;
+ $("liveTxt").textContent=`Simulasi data berjalan otomatis tiap 5 detik (Siklus #${tick})`;
+ draw(true);
+},5000);
+
 const EV=[["t","Temperature","XGBoost + XGBoost Tuned","5, 10, 15, 20, 25, 30 Menit","0.0867","0.0674","0.9971","0.28%"],["t","Temperature","XGBoost","1, 3, 6 Jam","0.1114","0.0842","0.9952","0.36%"],["t","Temperature","XGBoost + CatBoost","1, 3, 7 Hari","0.1277","0.1017","0.97","0.43%"],
 ["h","Humidity","XGBoost + LightGBM","5, 10, 15, 20, 25, 30 Menit","0.619","0.5131","0.8949","0.60%"],["h","Humidity","XGBoost","1, 3, 6 Jam","0.3213","0.2563","0.969","0.30%"],["h","Humidity","XGBoost + CatBoost","1, 3, 7 Hari","0.0815","0.0645","0.9961","0.07%"],
 ["c","Carbondioxide (CO2)","XGBoost + LightGBM","5, 10, 15, 20, 25, 30 Menit","12.4683","10.2077","0.9738","1.43%"],["c","Carbondioxide (CO2)","XGBoost + CatBoost","1, 3, 6 Jam","10.2057","8.185","0.9824","1.15%"],["c","Carbondioxide (CO2)","XGBoost + CatBoost","1, 3, 7 Hari","5.749","3.9873","0.99","0.53%"]];
@@ -240,8 +443,7 @@ document.querySelectorAll("aside button[data-v]").forEach(b=>b.onclick=()=>{
  ["v1","v2","v3"].forEach(v=>$(v).hidden=b.dataset.v!=v)});
 
 /* ===== Dataset otomatis ===== */
-const TARGET=7*24*12; /* 2.016 data per perangkat per periode (5 menit × 7 hari) */
-/* DATA ILUSTRASI: ganti DEVS dengan respons API jumlah data yang sudah diterima per kumbung */
+const TARGET=7*24*12;
 const FR=[.74,.74,.73,.74,.72,.74,.74,.73,.71];let ki=0;const DEVS=[];
 Object.entries(CO).forEach(([c,n])=>{for(let i=1;i<=n;i++)DEVS.push({c,k:i,n:Math.round(TARGET*FR[ki++])})});
 function renderDevs(){
