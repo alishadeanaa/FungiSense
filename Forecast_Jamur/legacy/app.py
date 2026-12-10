@@ -5,15 +5,15 @@ Dashboard simulasi Streamlit untuk sistem forecasting kondisi lingkungan
 greenhouse (suhu, kelembapan, CO2) pada platform Fungi-Sense.
 
 Cara menjalankan:
-    1. Taruh file ini sejajar dengan folder/berkas artefak hasil notebook:
-       models/latest/, configured_thresholds.json, feature_columns_granular.json,
-       feature_columns_hourly.json, feature_columns_daily.json, serta *_model_metrics.csv
-       (semua ini dihasilkan otomatis oleh Forecast_Model1.ipynb).
+    1. LEGACY: digantikan dashboard FastAPI (forecast_api/). Secara default membaca
+       artefak di ../models/gbm (latest/, configured_thresholds.json,
+       feature_columns_*.json); folder lain bisa diisi di sidebar. File
+       *_model_metrics.csv dari Forecast_Model1.ipynb opsional.
     2. Install dependency:
        pip install streamlit pandas numpy joblib xgboost scikit-learn plotly
        (opsional, untuk auto-refresh berkala: pip install streamlit-autorefresh)
     3. Jalankan:
-       streamlit run app.py
+       streamlit run legacy/app.py   (dari folder Forecast_Jamur/)
 
 Sumber data live: Google Sheets (harus dibagikan sebagai "Anyone with the link
 can view"). Data baru yang masuk ke spreadsheet akan otomatis terbaca ulang
@@ -592,7 +592,9 @@ def load_feature_columns(base_dir):
 
 @st.cache_resource(show_spinner=False)
 def load_all_models(base_dir):
-    model_dir = os.path.join(base_dir, "models", "latest")
+    model_dir = os.path.join(base_dir, "latest")
+    if not os.path.isdir(model_dir):  # folder output notebook: <base>/models/latest
+        model_dir = os.path.join(base_dir, "models", "latest")
     models = {"granular": {}, "hourly": {}, "daily": {}, "quantile": {}, "missing": []}
 
     def try_load(fname):
@@ -701,7 +703,7 @@ with st.sidebar:
     with st.expander("Pengaturan sumber data", expanded=False):
         sheet_id_input = st.text_input("Google Sheet ID", value=DEFAULT_SHEET_ID)
         sheet_gid_input = st.text_input("Sheet GID (tab)", value=DEFAULT_SHEET_GID)
-        base_dir_input = st.text_input("Folder artefak model", value=".")
+        base_dir_input = st.text_input("Folder artefak model", value=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "models", "gbm"))
         refresh_seconds = st.slider("Interval refresh data (detik)", 15, 300, 45, step=15)
 
     sheet_csv_url = (

@@ -8,7 +8,7 @@ Pola "hitung sekali, baca berkali-kali":
 
 Jalankan (dari folder Forecast_Jamur):
     pip install fastapi uvicorn pandas numpy joblib xgboost scikit-learn catboost lightgbm
-    GBM_DIR=. CATBOOST_DIR=model_tersimpan uvicorn forecast_api.main:app --reload
+    uvicorn forecast_api.main:app --reload
 Dashboard: http://localhost:8000/  ·  Dokumentasi API: http://localhost:8000/docs
 """
 

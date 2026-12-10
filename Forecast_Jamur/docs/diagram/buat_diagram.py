@@ -91,7 +91,7 @@ def diagram_model():
                                                 "(R² negatif)"], n=9, accent=True)
     for i in range(4):
         d.arrow([(xs2[i], y2 + h2 / 2), (xs2[i + 1] + w2 + 6, y2 + h2 / 2)])
-    d.note(55, 830, "Hasil disimpan: models/latest/*.pkl, model_tersimpan/, feature_columns_*.json, configured_thresholds.json")
+    d.note(55, 830, "Hasil disimpan: models/gbm/ (latest/*.pkl, feature_columns_*.json, configured_thresholds.json), models/catboost/")
     d.save("1_preprocessing_sampai_model.svg")
 
 

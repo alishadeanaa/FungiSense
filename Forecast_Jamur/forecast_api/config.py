@@ -7,14 +7,16 @@ Model Final). Semua path artefak bisa dioverride lewat environment variable.
 import os
 
 # --- Lokasi artefak & database (override via env) ---------------------------
-# GBM_DIR      : folder hasil Forecast_Model1 (XGBoost/LightGBM): berisi
-#                models/latest/production_*.pkl, feature_columns_*.json,
-#                configured_thresholds.json
-# CATBOOST_DIR : folder hasil Forecast_Model2 (model_tersimpan/): berisi
-#                nowcast/, jam/, harian/ masing-masing dgn feature_cols.json
-GBM_DIR = os.getenv("GBM_DIR", ".")
-CATBOOST_DIR = os.getenv("CATBOOST_DIR", "model_tersimpan")
-DB_PATH = os.getenv("DB_PATH", "fungisense.db")
+# Default relatif terhadap folder Forecast_Jamur/, jadi server bisa dijalankan
+# tanpa env var apa pun.
+# GBM_DIR      : artefak Forecast_Model1 (XGBoost/LightGBM): latest/production_*.pkl,
+#                feature_columns_*.json, configured_thresholds.json
+# CATBOOST_DIR : artefak Forecast_Model2 (CatBoost): jam/, harian/ (dan nowcast/
+#                bila ada), masing-masing dgn feature_cols.json
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GBM_DIR = os.getenv("GBM_DIR", os.path.join(ROOT_DIR, "models", "gbm"))
+CATBOOST_DIR = os.getenv("CATBOOST_DIR", os.path.join(ROOT_DIR, "models", "catboost"))
+DB_PATH = os.getenv("DB_PATH", os.path.join(ROOT_DIR, "data", "fungisense.db"))
 
 # Interval scheduler forecast (detik). Produksi = 300 (5 menit). Untuk replay
 # yang dipercepat, set kecil (mis. 5) supaya forecast ikut ter-update.

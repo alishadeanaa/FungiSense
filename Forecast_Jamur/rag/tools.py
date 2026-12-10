@@ -49,8 +49,10 @@ SCHEMAS = [
     {"type": "function", "function": {
         "name": "search_knowledge",
         "description": "Cari panduan budidaya jamur tiram (PDF) dan dokumen kalibrasi panduan × dashboard: "
-                       "kondisi optimal, kumbung, baglog, penyiraman, panen, hama & penyakit, dampak CO2/suhu/kelembapan. "
-                       "Pakai untuk pertanyaan 'kenapa', 'bagaimana merawat', 'apa penyebab', atau kondisi ideal.",
+                       "kondisi optimal, kumbung, baglog, penyiraman, panen, hama & penyakit, dampak CO2/suhu/kelembapan; "
+                       "juga dokumen sensor feedback aktuator & MQTT: JSN-SR04T (tangki), YF-S201 (aliran sprayer), "
+                       "ACS712 (arus fan), auto-refill, kerusakan sprayer/fan (FAULT_NO_FLOW, FAULT_NO_CURRENT) dan penanganannya. "
+                       "Pakai untuk pertanyaan 'kenapa', 'bagaimana merawat', 'apa penyebab', kondisi ideal, atau alat rusak/sensor.",
         "parameters": {"type": "object", "required": ["query"], "properties": {
             "query": {"type": "string", "description": "Kata kunci, mis. 'suhu optimal', 'hama ulat kelembapan'"},
             "limit": {"type": "integer", "description": "Jumlah potongan, maks 6"}}}}},

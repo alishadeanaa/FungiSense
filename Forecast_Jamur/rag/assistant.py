@@ -1,6 +1,6 @@
 """
 Fungi-Sense Assistant tahap 1: LLM NVIDIA NIM (OpenAI-compatible) + tools data
-live. Belum ada retrieval dokumen (tahap berikutnya di SKEMA_RAG.md).
+live, catatan perkembangan, dan knowledge base dokumen (rancangan: docs/SKEMA_RAG.md).
 
 Konfigurasi dibaca dari Forecast_Jamur/.env setiap kali dipanggil, jadi key
 bisa diisi tanpa restart API.
@@ -11,7 +11,7 @@ import os
 import re
 
 from dotenv import dotenv_values
-from openai import APIConnectionError, APIStatusError, AuthenticationError, OpenAI, RateLimitError
+from openai import APIConnectionError, APIStatusError, AuthenticationError, OpenAI, RateLimitError, PermissionDeniedError
 
 from . import prompts, tools
 
@@ -115,6 +115,10 @@ def answer(question, device_id, history, impl):
             resp = client.chat.completions.create(**kwargs)
         except AuthenticationError:
             raise AssistantError(401, "NVIDIA_API_KEY ditolak. Cek key di build.nvidia.com.")
+        except PermissionDeniedError:
+            raise AssistantError(403, "NVIDIA menolak otorisasi (403): API key kedaluwarsa/dicabut atau tidak punya akses "
+                                      f"ke model {s['model']}. Buat key baru di build.nvidia.com, isi NVIDIA_API_KEY di .env, "
+                                      "lalu restart server.")
         except RateLimitError:
             raise AssistantError(429, "Batas request NVIDIA tercapai (±40/menit). Coba lagi sebentar.")
         except APIConnectionError as exc:

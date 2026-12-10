@@ -12,23 +12,26 @@ Alur:
 
 Contoh:
     # Real-time (1 tick per 5 menit)
-    python replay.py --csv data-1785322750352.csv
+    python scripts/replay.py
     # Dipercepat untuk demo (1 tick per 2 detik)
-    python replay.py --csv data-1785322750352.csv --interval 2
+    python scripts/replay.py --interval 2
     # Hanya 2 device, 100 tick saja
-    python replay.py --csv data-1785322750352.csv --interval 1 --devices 1 4 --max-ticks 100
+    python scripts/replay.py --interval 1 --devices 1 4 --max-ticks 100
     # Melanjutkan replay yang terhenti (riwayat sudah ada di database)
-    python replay.py --csv data-1785322750352.csv --interval 2 --start "2026-07-26 16:55" --no-warmup
+    python scripts/replay.py --interval 2 --start "2026-07-26 16:55" --no-warmup
 """
 
 import argparse
 import json
+import os
 import sys
 import time
 import urllib.error
 import urllib.request
 
 import pandas as pd
+
+DEFAULT_CSV = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "data-1785322750352.csv")
 
 PARAMS = ["temperature", "humidity", "carbondioxide"]
 
@@ -72,7 +75,7 @@ def load_csv(path, devices):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--csv", required=True)
+    ap.add_argument("--csv", default=DEFAULT_CSV, help="default: data/data-1785322750352.csv")
     ap.add_argument("--api", default="http://localhost:8000")
     ap.add_argument("--interval", type=float, default=300, help="detik antar tick (300 = real-time)")
     ap.add_argument("--warmup-days", type=float, default=22, help="riwayat minimum tiap device yang dikirim sekaligus di awal")

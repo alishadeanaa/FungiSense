@@ -9,7 +9,7 @@ cd Forecast_Jamur
 pip install -r forecast_api/requirements.txt
 ```
 
-Model (`models/latest/`, `model_tersimpan/`) dan database simulasi (`fungisense.db`) sudah ada di repo, jadi tidak perlu training.
+Model (`models/gbm/`, `models/catboost/`) dan database simulasi (`data/fungisense.db`) sudah ada di repo, jadi tidak perlu training.
 
 Untuk chatbot, buat file `.env` di folder `Forecast_Jamur/` (file ini tidak ikut di repo):
 
@@ -27,12 +27,12 @@ API key diambil dari [build.nvidia.com](https://build.nvidia.com) (login, buka h
 
 ```bash
 cd Forecast_Jamur
-GBM_DIR=. CATBOOST_DIR=model_tersimpan FORECAST_INTERVAL_SEC=5 python3 -m uvicorn forecast_api.main:app --port 8000
+FORECAST_INTERVAL_SEC=5 python3 -m uvicorn forecast_api.main:app --port 8000
 ```
 
 Tunggu sampai muncul `Uvicorn running on http://127.0.0.1:8000`, lalu buka **http://localhost:8000** di browser.
 
-Sampai di sini dashboard sudah bisa dipakai dengan data yang tersimpan di `fungisense.db`, tetapi angkanya belum bergerak.
+Sampai di sini dashboard sudah bisa dipakai dengan data yang tersimpan di `data/fungisense.db`, tetapi angkanya belum bergerak.
 
 ### 2. Jalankan simulasi data masuk (Terminal 2, opsional)
 
@@ -40,7 +40,7 @@ Buka tab terminal baru, lalu:
 
 ```bash
 cd Forecast_Jamur
-python3 replay.py --csv data-1785322750352.csv --interval 2 --start "2026-07-22 22:25" --no-warmup
+python3 scripts/replay.py --interval 2 --start "2026-07-22 22:25" --no-warmup
 ```
 
 Ini melanjutkan simulasi dari data terakhir di database (22 Juli 2026, 22.20). Setiap 2 detik dikirim satu data per 5 menit simulasi, dan dashboard ikut bergerak. Simulasi selesai sendiri saat data habis (29 Juli 2026).
@@ -52,24 +52,24 @@ Ini melanjutkan simulasi dari data terakhir di database (22 Juli 2026, 22.20). S
 1. Di Terminal 2 (replay), tekan **`Ctrl + C`**.
 2. Di Terminal 1 (server), tekan **`Ctrl + C`**.
 
-Data yang sudah masuk tetap tersimpan di `fungisense.db`.
+Data yang sudah masuk tetap tersimpan di `data/fungisense.db`.
 
 Bila terminalnya sudah tertutup tetapi server masih jalan (port 8000 masih terpakai):
 
 ```bash
 lsof -ti :8000 | xargs kill
-pkill -f replay.py
+pkill -f scripts/replay.py
 ```
 
-Sebelum `git push`, pastikan server sudah mati supaya semua data tersimpan ke `fungisense.db` (bukan tertahan di file sementara `fungisense.db-wal`).
+Sebelum `git push`, pastikan server sudah mati supaya semua data tersimpan ke `data/fungisense.db` (bukan tertahan di file sementara `data/fungisense.db-wal`).
 
 ## Mengulang simulasi dari awal
 
 1. Matikan server dan replay (lihat bagian Mematikan).
-2. Hapus database: `rm fungisense.db*`
+2. Hapus database: `rm data/fungisense.db*`
 3. Nyalakan server (langkah 1), lalu jalankan replay tanpa opsi tambahan:
    ```bash
-   python3 replay.py --csv data-1785322750352.csv --interval 2
+   python3 scripts/replay.py --interval 2
    ```
    Replay mengirim riwayat awal dulu, lalu mulai dari 19 Juli 2026 (±1,5 jam sampai selesai).
 

@@ -82,6 +82,32 @@ td{background:#f6faf7}
 .ac .early{font-size:11.5px;font-weight:600;color:#1f5f8f;background:#e3eef8;border-radius:99px;padding:1px 7px;margin-left:4px}
 .dv td .chip{margin-left:0}
 @media(max-width:1100px){.acts{grid-template-columns:1fr}}
+.hw-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+.hw-box{background:var(--tint);border:1px solid var(--line);border-radius:10px;padding:14px}
+.hw-box.fault{border-color:#c2332b;box-shadow:inset 0 0 0 1px #c2332b;background:#fff6f5}
+.hw-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hw-head h3{font-size:15.5px}
+.hw-meta{font-size:13px;color:var(--mute);line-height:1.45;margin:6px 0 10px}
+.tank-wrap{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.tank-top{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;margin-bottom:6px}
+.tank-bar{height:14px;background:#e3efe7;border-radius:99px;overflow:hidden}
+.tank-fill{height:100%;background:#2f8fd8;transition:width .45s ease,background .35s ease;border-radius:99px}
+.tank-fill.low{background:#e8833a}
+.mqtt-fb{margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px}
+.mqtt-tag{font-family:monospace;font-size:11.5px;color:var(--mute)}
+.chip.off{color:#5f7a69;box-shadow:inset 0 0 0 1px #9eb5a6;background:#f4f7f5}
+.fault-box{margin-top:8px;background:#fff;border:1px solid #e3b5b1;border-radius:8px;padding:9px 11px;font-size:12.5px;color:#5a1510;line-height:1.45}
+.fault-box ul{margin:4px 0 6px 18px;padding:0}
+.hw-actions{display:flex;justify-content:flex-end;margin-top:8px}
+.btn-sm{padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink);font:600 11.5px "Instrument Sans",sans-serif;cursor:pointer}
+.btn-sm:hover{background:#f4f7f5}.btn-sm.fix{border-color:var(--ok);color:#1b6b3c}
+.alert-human{margin-top:12px;padding:11px 14px;border-radius:9px;border-left:4px solid #2f8fd8;background:#eef7fe;font-size:13px;color:#123552}
+.alert-human.warn{border-left-color:var(--warn);background:#fff8eb;color:#5c3800}
+.alert-human.refill{border-left-color:var(--ok);background:#e8f7ee;color:#14301f;font-weight:500}
+.alert-human.crit{border-left-color:var(--crit);background:#fdecea;color:#5a1510;font-weight:500}
+.log-box{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;max-height:150px;overflow-y:auto;font-size:12.5px}
+.log-item{padding:4px 0;border-bottom:1px dashed var(--line);color:var(--mute)}.log-item:last-child{border-bottom:0}
+@media(max-width:1100px){.hw-grid{grid-template-columns:1fr}}
 #chatFab{position:fixed;right:20px;bottom:20px;z-index:30;display:flex;align-items:center;gap:8px;padding:12px 18px;border-radius:99px;border:0;background:var(--brand);color:#fff;font:inherit;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(20,48,31,.28)}
 #chatFab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #chatFab[aria-expanded="true"]{display:none}
@@ -152,6 +178,13 @@ td{background:#f6faf7}
  <section class="acts" id="acts"></section>
  <section class="card" style="margin-bottom:16px"><h2 class="sec">Semua kumbung</h2>
   <div class="tw"><table class="dv"><thead><tr><th>Perusahaan</th><th>Kumbung</th><th>Exhaust Fan</th><th>Water Sprayer</th><th>Alasan utama</th></tr></thead><tbody id="actAll"></tbody></table></div></section>
+ <section class="card" style="margin-bottom:16px" aria-label="Simulasi Hardware">
+  <h2 class="sec" style="margin-bottom:2px">Simulasi Kontrol Hardware &amp; Feedback Sensor (MQTT)</h2>
+  <p class="hint" style="margin:0">Simulasi: aktuator kumbung terpilih mengikuti rekomendasi di atas (ON = alat diperintah menyala). Sensor feedback JSN-SR04T, YF-S201, dan ACS712 dipakai untuk mendeteksi tangki habis dan alat rusak.</p>
+  <div class="hw-grid" id="hwPanel"></div>
+  <div id="humanBanner"></div>
+  <div class="log-box" id="hwLog"></div>
+ </section>
  <section class="two">
   <div class="card"><h2 class="sec">Tabel hasil prediksi</h2><div class="tw"><table id="tb" class="dt"></table></div></div>
   <div class="card ins"><h2>Ringkasan prediksi</h2><p id="insub"></p><div id="ins"></div></div>
@@ -365,9 +398,10 @@ const ACTN={fan:"Exhaust Fan",sprayer:"Water Sprayer"};
 const AST={ON:["Nyalakan","▶"],OFF:["Matikan","■"],TETAP:["Tidak perlu tindakan","●"],KONFLIK:["Perlu keputusan operator","⚠"]};
 const lvlCls=a=>a.state=="KONFLIK"?"conf":a.state=="TETAP"?"ok":a.level=="Kritis"?"crit":a.level=="Peringatan"?"warn":"ok";
 const chipCls=a=>({ok:"ok",warn:"warn",crit:"crit",conf:"run"})[lvlCls(a)];
-async function drawActions(){
+async function drawActions(isTick=false){
  let A;try{A=await get("/actions")}catch(e){return}
  const me=A.find(x=>x.device_id==devId());
+ if(me)renderHardware(me,isTick);
  $("acts").innerHTML=me?Object.keys(ACTN).map(k=>{const a=me[k];
   return `<div class="card ac ${lvlCls(a)}"><h3>${ACTN[k]}<span class="chip ${chipCls(a)}">${AST[a.state][1]} ${a.state}</span></h3>
    <div class="st">${AST[a.state][0]}</div>
@@ -375,6 +409,79 @@ async function drawActions(){
  $("actAll").innerHTML=A.map(x=>{const [c,k]=x.name.split(" - ");const top=[...x.fan.reasons,...x.sprayer.reasons].sort((a,b)=>(b.status=="Kritis")-(a.status=="Kritis"))[0];
   const cell=a=>`<span class="chip ${chipCls(a)}">${AST[a.state][1]} ${AST[a.state][0]}</span>`;
   return `<tr${x.device_id==devId()?' style="font-weight:600"':""}><td>${c}</td><td>${k}</td><td>${cell(x.fan)}</td><td>${cell(x.sprayer)}</td><td style="font-size:13px;color:var(--mute)">${top?top.reason:"Normal"}</td></tr>`}).join("")}
+
+/* ===== Simulasi hardware + deteksi kerusakan dari feedback sensor =====
+   fault = kondisi alat sebenarnya (disimulasikan, tidak diketahui sistem);
+   detected = kerusakan yang sudah terbaca: perintah ON tetapi sensor membaca 0. */
+const FAULT_RATE=0.04; // peluang kerusakan acak per siklus saat aktuator ON
+const HWD={
+ sprayer:{n:"Water Sprayer",icon:"💧",code:"FAULT_NO_FLOW",topic:"sprayer/status",sensor:"YF-S201",zero:"0 L/mnt",
+  payload:'{"state":"FAULT_NO_FLOW","flow_lpm":0}',okTxt:"● Normal (Aliran Terdeteksi)",
+  causes:["Pompa mati atau berjalan kering (dry run)","Nozzle tersumbat lumut/endapan mineral","Pipa bocor atau selang terlepas","Relay/driver pompa gagal"],
+  todo:"Periksa pompa dan bersihkan nozzle. Sambil menunggu perbaikan, lakukan penyiraman manual agar kelembapan tidak turun."},
+ fan:{n:"Exhaust Fan",icon:"🌀",code:"FAULT_NO_CURRENT",topic:"fan/status",sensor:"ACS712",zero:"0 A",
+  payload:'{"state":"FAULT_NO_CURRENT","current_a":0}',okTxt:"● Normal (Arus Motor Terdeteksi)",
+  causes:["Lilitan motor putus atau motor terbakar","Kabel daya terlepas / sekring putus","Relay gagal menutup kontak","Kipas macet terhalang kotoran"],
+  todo:"Periksa kabel, sekring, dan relay kipas. Sambil menunggu perbaikan, buka ventilasi kumbung secara manual."}
+};
+const HW={}; // state simulasi per kumbung
+function hw(id){return HW[id]||(HW[id]={tank:60,fault:{sprayer:false,fan:false},detected:{sprayer:false,fan:false},
+ logs:["Sistem otomasi MQTT aktif. Menunggu siklus pembaruan data tiap 5 detik..."],
+ msg:{type:"info",text:"ℹ️ Monitoring otomatis aktif: tangki air sprayer (60%) & sensor feedback MQTT terhubung."}})}
+let lastMe=null;
+function hwTime(){return new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}
+function hwAddLog(H,m){H.logs.unshift(`[${hwTime()}] ${m}`);if(H.logs.length>10)H.logs.pop()}
+function simulateFault(d){const H=hw(devId());H.fault[d]=true;
+ hwAddLog(H,`🧪 Simulasi kerusakan ${HWD[d].n} dipasang. Sistem menjalankan uji fungsi otomatis...`);
+ if(lastMe)renderHardware(lastMe,false,d)}
+function markRepaired(d){const H=hw(devId());H.fault[d]=false;H.detected[d]=false;
+ hwAddLog(H,`🔧 ${HWD[d].n} ditandai sudah diperbaiki operator. Feedback ${HWD[d].sensor} kembali dipantau normal.`);
+ H.msg={type:"refill",text:`✅ ${HWD[d].n} sudah diperbaiki dan kembali beroperasi otomatis.`};
+ if(lastMe)renderHardware(lastMe,false)}
+function faultBox(H,d){
+ if(!H.detected[d])return`<div class="hw-actions"><button class="btn-sm" onclick="simulateFault('${d}')">🧪 Simulasikan Rusak</button></div>`;
+ const x=HWD[d];
+ return`<div class="fault-box"><b>⛔ ${x.code}:</b> perintah ON terkirim, tetapi ${x.sensor} membaca ${x.zero}.<br>Kemungkinan penyebab:<ul>${x.causes.map(c=>`<li>${c}</li>`).join("")}</ul><b>Tindakan:</b> ${x.todo}
+  <div class="hw-actions"><button class="btn-sm fix" onclick="markRepaired('${d}')">✅ Tandai Sudah Diperbaiki</button></div></div>`}
+function renderHardware(me,isTick,selfTest=null){
+ lastMe=me;const H=hw(me.device_id);
+ const on={sprayer:me.sprayer.state=="ON",fan:me.fan.state=="ON"};
+ const why=d=>me[d].reasons.filter(r=>r.state=="ON").map(r=>r.reason).join("; ");
+ // Kerusakan acak hanya muncul saat alat bekerja (perintah ON)
+ if(isTick)["sprayer","fan"].forEach(d=>{if(on[d]&&!H.fault[d]&&Math.random()<FAULT_RATE)H.fault[d]=true});
+ // Deteksi: perintah ON (atau uji fungsi) tetapi sensor feedback membaca 0
+ ["sprayer","fan"].forEach(d=>{if(H.fault[d]&&!H.detected[d]&&(on[d]||selfTest===d)){H.detected[d]=true;
+  hwAddLog(H,`⛔ ${HWD[d].code}: ${HWD[d].n} diperintah ON${selfTest===d?" (uji fungsi)":""} tetapi ${HWD[d].sensor} membaca ${HWD[d].zero}. Kemungkinan: ${HWD[d].causes.slice(0,2).join(" / ").toLowerCase()}.`)}});
+ if(isTick){
+  if(on.sprayer&&H.detected.sprayer)hwAddLog(H,`⛔ Water Sprayer masih rusak (FAULT_NO_FLOW). Air tangki tidak terpakai (${H.tank}%), kelembapan tidak terkoreksi.`);
+  else if(on.sprayer){
+   H.tank=Math.max(0,H.tank-20);
+   if(H.tank===0){
+    hwAddLog(H,"⚠️ TANGKI AIR HABIS (0% via JSN-SR04T) saat penyemprotan. Memicu katup Auto-Refill...");H.tank=100;
+    hwAddLog(H,"✅ AUTO-REFILL SELESAI: Tangki air sprayer kembali penuh (100%).");
+    H.msg={type:"refill",text:"🔔 NOTIFIKASI KE OPERATOR: Tangki air sprayer habis (0%) dan telah diisi ulang otomatis (Auto-Refill) ke 100%."};
+   }else if(H.tank<=20){
+    hwAddLog(H,`⚠️ WARNING: Water Sprayer ON (YF-S201: aliran normal). Sisa air tangki ${H.tank}% (hampir habis!).`);
+    H.msg={type:"warn",text:`⚠️ PERINGATAN KE OPERATOR: Air tangki sprayer hampir habis (${H.tank}%). Auto-Refill berjalan otomatis saat menyentuh 0%.`};
+   }else{
+    hwAddLog(H,`💧 Water Sprayer ON (YF-S201: aliran terdeteksi). Sisa air tangki: ${H.tank}%.`);
+    H.msg={type:"info",text:`💧 Water Sprayer menyemprot (${why("sprayer")||"rekomendasi ON"}). Kapasitas tangki ${H.tank}%.`};
+   }
+  }
+  if(on.fan&&H.detected.fan)hwAddLog(H,`⛔ Exhaust Fan masih rusak (FAULT_NO_CURRENT). Pemicu tidak tertangani: ${why("fan")}.`);
+  else if(on.fan)hwAddLog(H,`🌀 Exhaust Fan ON (ACS712: arus motor terdeteksi). Pemicu: ${why("fan")}.`);
+ }
+ const box=d=>{const x=HWD[d],bad=H.detected[d];
+  const chip=bad?`<span class="chip crit">⛔ RUSAK</span>`:`<span class="chip ${on[d]?"ok":"off"}">${on[d]?"● ON":"○ OFF (Standby)"}</span>`;
+  const meta=on[d]?`<b>Pemicu:</b> ${esc(why(d))}`:me[d].state=="KONFLIK"?"Saran bertentangan, menunggu keputusan operator (alat tidak diperintah ON).":"Tidak ada pemicu ON, alat standby.";
+  const tank=d=="sprayer"?`<div class="tank-wrap"><div class="tank-top"><span>Kapasitas Tangki Air (Ultrasonic JSN-SR04T)</span><span style="color:${H.tank<=20?"var(--crit)":"var(--ink)"}">${H.tank}% ${H.tank<=20?"(Hampir Habis!)":""}</span></div><div class="tank-bar"><div class="tank-fill ${H.tank<=20?"low":""}" style="width:${H.tank}%"></div></div></div>`:"";
+  const fb=bad?`<span class="chip crit">⛔ ${x.code} (${x.zero})</span>`:`<span class="chip ${on[d]?"ok":"off"}">${on[d]?x.okTxt:`○ Standby (${x.zero})`}</span>`;
+  return`<div class="hw-box ${bad?"fault":""}"><div class="hw-head"><h3>${x.icon} ${x.n}</h3>${chip}</div><p class="hw-meta">${meta}</p>${tank}
+   <div class="mqtt-fb"><div><b>Status Fisik (MQTT Feedback):</b><br><span class="mqtt-tag">${x.sensor} · ${x.topic}${bad?" → "+esc(x.payload):""}</span></div>${fb}</div>${faultBox(H,d)}</div>`};
+ $("hwPanel").innerHTML=box("sprayer")+box("fan");
+ const alerts=["sprayer","fan"].filter(d=>H.detected[d]).map(d=>`<div class="alert-human crit">⛔ PERINGATAN KERUSAKAN KE OPERATOR: ${HWD[d].n} diperintah ON tetapi sensor ${HWD[d].sensor} membaca ${HWD[d].zero} (${HWD[d].code}). ${HWD[d].todo}</div>`).join("");
+ $("humanBanner").innerHTML=alerts+`<div class="alert-human ${H.msg.type}">${H.msg.text}</div>`;
+ $("hwLog").innerHTML=`<b style="display:block;margin-bottom:4px">📋 Riwayat Aktivitas Otomatis & Notifikasi Operator:</b>`+H.logs.map(l=>`<div class="log-item">${l}</div>`).join("")}
 
 /* ===== Fungi-Sense Assistant (POST /chat) ===== */
 const chatHist=[];
@@ -444,7 +551,7 @@ async function loadCal(){
  const bar=v=>`<div class="pc"><div class="bar"><i style="width:${Math.min(100,v)}%"></i></div><small>${v}%</small></div>`;
  $("calDevs").innerHTML=C.devices.map(d=>`<tr><td>${esc(d.kumbung)}</td><td>${d.suhu_rata}°C</td><td>${bar(d.pct_suhu_optimal_pdf)}</td><td>${bar(d.pct_suhu_normal_dashboard)}</td><td>${bar(d.pct_kelembapan_ideal)}</td><td>${d.titik_risiko_kering} titik</td><td><span class="chip ${d.kecenderungan.startsWith("di ")?"ok":"warn"}">${esc(d.kecenderungan)}</span></td></tr>`).join("")}
 draw();drawActions();drawNotes();loadDevs();loadCal();
-setInterval(()=>{if(!$("v1").hidden){draw();drawActions();drawNotes()}if(!$("v3").hidden)loadDevs()},REFRESH);
+setInterval(()=>{if(!$("v1").hidden){draw();drawActions(true);drawNotes()}if(!$("v3").hidden)loadDevs()},REFRESH);
 </script>
 </body>
 </html>

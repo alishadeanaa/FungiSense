@@ -36,6 +36,7 @@ CREATE INDEX IF NOT EXISTS idx_knowledge_source ON knowledge_chunks (source);
 TITLES = {
     "budidaya-jamur-tiram.pdf": "Budidaya Jamur Tiram (PDF)",
     "kalibrasi_pdf_dashboard.md": "Kalibrasi Panduan Budidaya × Dashboard",
+    "sensor_feedback_mqtt.md": "Sensor Feedback Aktuator & MQTT",
 }
 
 PHRASE = re.compile(r"(.{10,}) ?\1")

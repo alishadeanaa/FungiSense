@@ -6,7 +6,8 @@ from collections import Counter
 
 SYNONYMS = {"co2": "co2 karbondioksida", "carbondioxide": "co2 karbondioksida", "karbondioksida": "co2 karbondioksida",
             "kelembaban": "kelembapan", "humidity": "kelembapan", "lembab": "lembap",
-            "temperature": "suhu", "temperatur": "suhu"}
+            "temperature": "suhu", "temperatur": "suhu",
+            "kipas": "kipas fan", "fan": "fan kipas", "penyemprot": "penyemprot sprayer", "sprayer": "sprayer penyemprot"}
 
 
 PARTICLES = ("nya", "lah", "kah", "pun")

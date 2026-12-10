@@ -27,7 +27,10 @@ def _read_json(path):
 
 def _load_gbm(param, horizon):
     scale, value = HORIZONS[horizon]
-    path = os.path.join(GBM_DIR, "models", "latest", f"production_{param}_{value}{GBM_SUFFIX[scale]}.pkl")
+    name = f"production_{param}_{value}{GBM_SUFFIX[scale]}.pkl"
+    path = os.path.join(GBM_DIR, "latest", name)
+    if not os.path.exists(path):  # GBM_DIR menunjuk langsung ke folder output notebook
+        path = os.path.join(GBM_DIR, "models", "latest", name)
     cols = _read_json(os.path.join(GBM_DIR, GBM_FEATURE_FILE[scale]))
     if not os.path.exists(path) or cols is None:
         return None

@@ -19,10 +19,7 @@ Langkah menjalankan dashboard Fungi-Sense, simulasi data sensor, dan chatbot di 
    cd ~/forecast/Forecast_Jamur
    pip install -r forecast_api/requirements.txt
    ```
-2. Siapkan model. Lewati langkah ini bila folder `models/latest/` dan `model_tersimpan/` sudah ada.
-   ```bash
-   python3 train_models.py --csv data-1785322750352.csv
-   ```
+2. Model sudah tersedia di `models/gbm/` dan `models/catboost/`, dan database simulasi di `data/fungisense.db`, jadi tidak perlu training.
 3. (Opsional, untuk chatbot) salin `.env.example` menjadi `.env`, lalu isi:
    ```bash
    NVIDIA_API_KEY=nvapi-...                                  # dari build.nvidia.com → Get API Key
@@ -37,14 +34,14 @@ Buka dua terminal.
 **Terminal 1: server (API, dashboard, chatbot)**
 ```bash
 cd ~/forecast/Forecast_Jamur
-GBM_DIR=. CATBOOST_DIR=model_tersimpan FORECAST_INTERVAL_SEC=5 python3 -m uvicorn forecast_api.main:app --port 8000
+FORECAST_INTERVAL_SEC=5 python3 -m uvicorn forecast_api.main:app --port 8000
 ```
 Tunggu sampai muncul `Uvicorn running on http://127.0.0.1:8000`.
 
 **Terminal 2: simulasi data sensor masuk**
 ```bash
 cd ~/forecast/Forecast_Jamur
-python3 replay.py --csv data-1785322750352.csv --interval 2
+python3 scripts/replay.py --interval 2
 ```
 Replay mengirim riwayat awal sekaligus, lalu satu data per 5 menit simulasi setiap 2 detik (±1,5 jam sampai data habis). Pakai `--interval 300` untuk kecepatan asli.
 
@@ -52,25 +49,25 @@ Replay mengirim riwayat awal sekaligus, lalu satu data per 5 menit simulasi seti
 
 | Halaman | Isi |
 |---|---|
-| Dashboard (ikon pertama) | Kondisi & forecast per kumbung, rekomendasi Exhaust Fan / Water Sprayer, catatan perkembangan |
+| Dashboard (ikon pertama) | Kondisi & forecast per kumbung, rekomendasi Exhaust Fan / Water Sprayer, simulasi hardware & deteksi kerusakan alat (feedback sensor MQTT), catatan perkembangan |
 | Evaluasi (ikon kedua) | Metrik model dan kalibrasi dengan panduan budidaya jamur tiram |
 | Dataset (ikon ketiga) | Progres pengumpulan data per kumbung |
 | Tombol "Tanya Asisten" (kanan bawah) | Chatbot tanya-jawab kondisi kumbung, perkembangan, dan panduan budidaya |
 
 ### Menghentikan
 
-Tekan `Ctrl + C` di Terminal 1 dan Terminal 2. Data simulasi tetap tersimpan di `fungisense.db`.
+Tekan `Ctrl + C` di Terminal 1 dan Terminal 2. Data simulasi tetap tersimpan di `data/fungisense.db`.
 
 ### Mengulang simulasi dari awal
 
 Saat replay selesai (data sampai 29 Juli 2026), angka di dashboard berhenti bergerak. Untuk mengulang:
 1. Hentikan server (`Ctrl + C` di Terminal 1).
-2. Hapus database simulasi: `rm fungisense.db*`
+2. Hapus database simulasi: `rm data/fungisense.db*`
 3. Jalankan lagi Terminal 1, lalu Terminal 2.
 
 Untuk melanjutkan replay yang terhenti di tengah tanpa menghapus data, mulai dari waktu data terakhir:
 ```bash
-python3 replay.py --csv data-1785322750352.csv --interval 2 --start "2026-07-26 16:55" --no-warmup
+python3 scripts/replay.py --interval 2 --start "2026-07-26 16:55" --no-warmup
 ```
 
 ### Jika ada masalah
@@ -79,7 +76,7 @@ python3 replay.py --csv data-1785322750352.csv --interval 2 --start "2026-07-26 
 |---|---|
 | `address already in use` | Server lain masih memakai port 8000. Hentikan server tersebut, atau jalankan dengan `--port 8001` lalu buka `http://localhost:8001` dan tambahkan `--api http://localhost:8001` pada replay. |
 | Dashboard: "Server tidak terhubung" | Terminal 1 belum berjalan atau berhenti. Jalankan lagi, lalu muat ulang halaman. |
-| Grafik forecast kosong | File model belum ada. Jalankan `train_models.py` (langkah Persiapan 2), lalu `curl -X POST localhost:8000/models/reload`. |
+| Grafik forecast kosong | File model belum ada. Salin artefak notebook ke `models/gbm/` dan `models/catboost/` (lihat [Simulasi lokal](#simulasi-lokal-api--dashboard-fungi-sense-localhost)), lalu `curl -X POST localhost:8000/models/reload`. |
 | Angka dashboard tidak bergerak | Replay belum dijalankan atau datanya sudah habis. Lihat "Mengulang simulasi dari awal". |
 | Chatbot: "NVIDIA_API_KEY belum diisi" / "ditolak" | Isi atau perbarui key di `.env`. Tidak perlu restart server. |
 | Chatbot: "Model … tidak ditemukan" | `NVIDIA_CHAT_MODEL` harus berisi nama model (mis. `nvidia/nemotron-3.5-lightning-30b-a3b`), bukan API key. |
@@ -223,7 +220,7 @@ Berdasarkan [Laporan Evaluasi Model](#referensi) yang mengonsolidasikan dan memv
 | +30 hari | CatBoost *(satu-satunya sumber, R² negatif)* | `Forecast_Model2` | 4.590 | 3.439 | 0.51% | -1.861 |
 
 **Ringkasan keputusan integrasi web:**
-- Horizon **5 menit – 3 hari**: panggil model dari `Forecast_Model1.ipynb` (`models/latest/`), didominasi XGBoost, dengan LightGBM menang tipis di beberapa titik humidity/CO2.
+- Horizon **5 menit – 3 hari**: panggil model dari `Forecast_Model1.ipynb` (`models/gbm/latest/`), didominasi XGBoost, dengan LightGBM menang tipis di beberapa titik humidity/CO2.
 - Horizon **6 jam untuk CO2**: boleh pakai CatBoost atau XGBoost, selisihnya (~0.8%) secara praktis diabaikan.
 - Horizon **7 & 30 hari**: panggil model CatBoost dari `Forecast_Model2.ipynb`, ini bukan "opsi cadangan", tapi memang satu-satunya notebook yang membangun horizon ini, jadi wajib dipakai untuk kebutuhan forecast jangka panjang.
 - Horizon **+30 hari untuk ketiga parameter perlu diberi keterangan keterbatasan yang jelas di UI** (R² negatif di ketiga parameter), lihat [Keterbatasan](#keterbatasan), bukan berarti tidak dipakai sama sekali, tapi jangan ditampilkan sebagai angka akurasi yang meyakinkan tanpa konteks.
@@ -386,7 +383,7 @@ Panduan singkat untuk tim backend/web saat mengintegrasikan:
 
 ## Dashboard
 
-Sebagai langkah antara sebelum integrasi ke web produksi (rencana: Next.js di Vercel), tersedia **dashboard prototipe berbasis Streamlit** (`app.py`) untuk uji coba visualisasi cepat, menampilkan tren sensor, hasil forecast per horizon, dan status alert per kumbung/perusahaan. Dashboard ini bersifat sementara, dipakai untuk validasi tampilan sebelum dibangun ulang di web final.
+Sebagai langkah antara sebelum integrasi ke web produksi (rencana: Next.js di Vercel), tersedia **dashboard prototipe berbasis Streamlit** (`legacy/app.py`, sudah tidak dipakai) untuk uji coba visualisasi cepat, menampilkan tren sensor, hasil forecast per horizon, dan status alert per kumbung/perusahaan. Dashboard ini bersifat sementara, dipakai untuk validasi tampilan sebelum dibangun ulang di web final.
 
 Selain itu tersedia **dashboard web Fungi-Sense** (`forecast_api/static/dashboard.html`) yang disajikan langsung oleh API dan membaca data live dari API (kondisi aktual, forecast, rekomendasi otomasi, progres dataset). Cara menjalankannya ada di [Simulasi lokal](#simulasi-lokal-api--dashboard-fungi-sense-localhost).
 
@@ -395,67 +392,70 @@ Selain itu tersedia **dashboard web Fungi-Sense** (`forecast_api/static/dashboar
 ## Struktur Proyek
 
 ```
-.
-├── Forecast_Model1.ipynb                    # Notebook Nadia (XGBoost dkk, 5 menit-3 hari)
-├── Forecast_Model2.ipynb                    # Notebook Nadia (CatBoost, 5 menit-30 hari + alert)
-├── app.py                                   # Dashboard prototipe Streamlit
+Forecast_Jamur/
+├── README.md                                # Dokumen ini
+├── CARA_MENJALANKAN.md                      # Panduan singkat menjalankan di localhost
+├── .env.example                             # Template konfigurasi chatbot (salin ke .env)
 ├── forecast_api/                            # API forecast (FastAPI) + dashboard Fungi-Sense
 │   ├── main.py                              # Endpoint & scheduler forecast
-│   ├── config.py                            # Device, horizon, threshold default, model terpilih
+│   ├── config.py                            # Path artefak, device, horizon, threshold, model terpilih
 │   ├── features.py                          # Feature engineering (sama dengan training)
 │   ├── registry.py                          # Koleksi model per parameter & horizon
 │   ├── engine.py / db.py                    # Hitung forecast, simpan ke SQLite
 │   └── static/dashboard.html                # Dashboard web yang membaca API
-├── replay.py                                # Simulator data IoT (putar ulang CSV tiap 5 menit)
-├── train_models.py                          # Training ringkas untuk simulasi (tanpa notebook)
-├── train_metrics.csv                        # Metrik hasil train_models.py
-├── fungisense.db                            # Database SQLite simulasi (dibuat otomatis)
-├── data-1785322750352.csv                   # Data sensor mentah (snapshot, 273.453 baris)
-├── configured_thresholds.json               # Threshold produksi aktif (konfigurasi manual)
-├── contoh_response_api.json                 # Contoh format output prediksi (kontrak API)
-├── feature_columns_*.json                   # Daftar fitur per skala model
-├── granular_model_metrics.csv               # Metrik model granular (RMSE/MAE/R2/MAPE)
-├── hourly_model_metrics.csv                 # Metrik model jam-an
-├── daily_model_metrics.csv                  # Metrik model harian
-├── model_metrics_summary.csv                # Ringkasan metrik seluruh model & horizon
-├── performa_per_lokasi_*.csv                # Breakdown performa per kumbung, semua skala
-├── device_offline_events.csv                # Riwayat periode device offline
-├── preprocessing_gap_report.csv             # Ringkasan penanganan gap data per device
-├── *.png                                    # Grafik EDA, evaluasi, heatmap per lokasi
-├── models/                                  # Model dari Forecast_Model1.ipynb
-│   ├── latest/                              # Salinan model PALING BARU (dipakai backend)
-│   │   ├── production_{param}_{horizon}.pkl
-│   │   └── version_info.json
-│   └── {YYYYMMDD_HHMMSS}/                    # Arsip versi model (untuk rollback)
-└── model_tersimpan/                         # Model dari Forecast_Model2.ipynb
-    ├── nowcast/                             # 5-30 menit
-    ├── jam/                                 # 1/3/6 jam
-    └── harian/                              # 1/3/7/30 hari
-        ├── {param}_{horizon}_catboost.pkl
-        └── feature_cols.json
+├── rag/                                     # Fungi-Sense Assistant (LLM + tools + knowledge base)
+├── knowledge/                               # Dokumen knowledge base asisten (PDF/Markdown)
+│   ├── budidaya-jamur-tiram.pdf
+│   ├── kalibrasi_pdf_dashboard.md           # Dibuat otomatis oleh rag/calibration.py
+│   └── sensor_feedback_mqtt.md              # Sensor feedback aktuator, MQTT, deteksi kerusakan
+├── models/
+│   ├── gbm/                                 # Artefak Forecast_Model1 (XGBoost/LightGBM)
+│   │   ├── latest/production_{param}_{horizon}.pkl
+│   │   ├── feature_columns_{granular,hourly,daily}.json
+│   │   └── configured_thresholds.json
+│   └── catboost/                            # Artefak Forecast_Model2 (CatBoost)
+│       ├── jam/                             # CO2 +6 jam
+│       └── harian/                          # +7 hari
+│           ├── {param}_{horizon}_catboost.pkl
+│           └── feature_cols.json
+├── data/
+│   ├── data-1785322750352.csv               # Data sensor mentah (snapshot, 273.453 baris)
+│   └── fungisense.db                        # Database SQLite simulasi
+├── notebooks/
+│   ├── Forecast_Model1.ipynb                # Notebook Nadia (XGBoost dkk, 5 menit-3 hari)
+│   └── Forecast_Model2.ipynb                # Notebook Nadia (CatBoost, 5 menit-30 hari + alert)
+├── scripts/
+│   └── replay.py                            # Simulator data IoT (putar ulang CSV tiap 5 menit)
+├── docs/
+│   ├── SKEMA_RAG.md                         # Rancangan RAG asisten
+│   └── diagram/                             # Diagram alur (SVG/PNG) + buat_diagram.py
+└── legacy/
+    └── app.py                               # Dashboard prototipe Streamlit (tidak dipakai lagi)
 ```
 
-`{param}` = `temperature` / `humidity` / `carbondioxide`. `{horizon}` di `models/latest/` = `5m`…`30m` (granular), `1h`/`3h`/`6h` (jam), `1d`/`3d` (harian); di `model_tersimpan/` = `5m`…`30m`, `1jam`/`3jam`/`6jam`, `1hari`/`3hari`/`7hari`/`30hari`.
+`{param}` = `temperature` / `humidity` / `carbondioxide`. `{horizon}` di `models/gbm/latest/` = `5m`…`30m` (granular), `1h`/`3h`/`6h` (jam), `1d`/`3d` (harian); di `models/catboost/` = `6jam`, `7hari`.
+
+Notebook menulis artefaknya ke folder output masing-masing (`aigra_forecasting_artifacts/` untuk Model1, `model_tersimpan/` untuk Model2). Setelah training ulang, salin isinya ke `models/gbm/` dan `models/catboost/`. Metrik CSV, grafik EDA, dan arsip versi model dari notebook tidak disimpan di repo ini.
 
 ## Cara Menjalankan
 
 **`Forecast_Model1.ipynb` (Nadia):**
 1. Buka di Google Colab (direkomendasikan untuk LSTM) atau Jupyter/VS Code lokal.
-2. Siapkan file data CSV sensor sesuai `DATA_FILENAME`.
+2. Siapkan file data CSV sensor sesuai `DATA_FILENAME` (salinan ada di `data/data-1785322750352.csv`).
 3. **Runtime > Run all**. ZIP artefak lengkap otomatis ter-download di sel paling akhir.
 
 **`Forecast_Model2.ipynb` (Nadia):**
 1. Pastikan library terpasang: `pandas`, `numpy`, `matplotlib`, `seaborn`, `catboost`, `optuna`, `scikit-learn`.
-2. Jalankan seluruh sel secara berurutan mulai dari data loading hingga bagian penyimpanan model.
+2. Sesuaikan path data di sel awal (saat ini masih mengarah ke folder lokal Nadia), lalu jalankan seluruh sel secara berurutan mulai dari data loading hingga bagian penyimpanan model.
 
-**Dashboard prototipe:**
+**Dashboard prototipe Streamlit (legacy):**
 ```bash
-streamlit run app.py
+streamlit run legacy/app.py
 ```
 
 ### Simulasi lokal: API + Dashboard Fungi-Sense (localhost)
 
-Simulasi sistem lengkap di satu laptop: `replay.py` memutar ulang CSV seolah 9 device mengirim data tiap 5 menit, API menghitung forecast secara berkala, dan dashboard menampilkan hasilnya.
+Simulasi sistem lengkap di satu laptop: `scripts/replay.py` memutar ulang CSV seolah 9 device mengirim data tiap 5 menit, API menghitung forecast secara berkala, dan dashboard menampilkan hasilnya.
 
 ```
 replay.py ──POST /ingest──► API (FastAPI + SQLite) ──scheduler──► forecast tersimpan
@@ -470,38 +470,32 @@ Semua perintah dijalankan dari folder `Forecast_Jamur/`.
 pip install -r forecast_api/requirements.txt
 ```
 
-**2. Siapkan model (sekali saja, atau setiap ingin training ulang)**
+**2. Model**
 
-Pilih salah satu:
-- **Training cepat lokal** (sekitar 30 detik, hanya XGBoost + CatBoost tanpa tuning):
-  ```bash
-  python3 train_models.py --csv data-1785322750352.csv
-  ```
-- **Hasil notebook**: taruh `models/latest/`, `feature_columns_*.json`, `configured_thresholds.json` (dari `Forecast_Model1`) dan `model_tersimpan/` (dari `Forecast_Model2`) di folder ini.
-
-Keduanya menghasilkan file berikut, yang dibaca API:
+Model sudah ada di repo. Untuk memakai hasil training ulang dari notebook, salin artefak `Forecast_Model1` ke `models/gbm/` dan `Forecast_Model2` ke `models/catboost/`. File yang dibaca API:
 
 | File | Fungsi |
 |---|---|
-| `models/latest/production_*.pkl` | Model XGBoost/LightGBM per parameter & horizon |
-| `model_tersimpan/{jam,harian}/*_catboost.pkl` | Model CatBoost (CO2 +6 jam, semua +7 hari) |
-| `feature_columns_{granular,hourly,daily}.json` | Daftar & urutan kolom input yang diharapkan model; harus sama persis dengan saat training |
-| `configured_thresholds.json` | Batas Normal/Peringatan/Kritis per parameter & device (default: tabel Skema ProSada) |
+| `models/gbm/latest/production_*.pkl` | Model XGBoost/LightGBM per parameter & horizon |
+| `models/catboost/{jam,harian}/*_catboost.pkl` | Model CatBoost (CO2 +6 jam, semua +7 hari) |
+| `models/gbm/feature_columns_{granular,hourly,daily}.json` | Daftar & urutan kolom input yang diharapkan model; harus sama persis dengan saat training |
+| `models/gbm/configured_thresholds.json` | Batas Normal/Peringatan/Kritis per parameter & device (default: tabel Skema ProSada) |
+
+Lokasi lain bisa dipakai lewat environment variable `GBM_DIR`, `CATBOOST_DIR`, dan `DB_PATH`.
 
 **3. Terminal 1: jalankan API + dashboard**
 ```bash
-GBM_DIR=. CATBOOST_DIR=model_tersimpan FORECAST_INTERVAL_SEC=5 \
-  python3 -m uvicorn forecast_api.main:app --port 8000
+FORECAST_INTERVAL_SEC=5 python3 -m uvicorn forecast_api.main:app --port 8000
 ```
 `FORECAST_INTERVAL_SEC=5` membuat forecast dihitung ulang tiap 5 detik supaya mengikuti replay yang dipercepat. Untuk kecepatan asli, hapus variabel ini (default 300 detik).
 
 **4. Terminal 2: jalankan simulasi data masuk**
 ```bash
-python3 replay.py --csv data-1785322750352.csv --interval 2
+python3 scripts/replay.py --interval 2
 ```
 - Diawali *warm-up*: riwayat ±22 hari dikirim sekaligus supaya fitur lag jam/hari terisi, lalu data dikirim per tick 5 menit.
 - `--interval 2` = 1 tick tiap 2 detik (dipercepat). `--interval 300` = real-time.
-- Opsi lain: `--devices 1 4` (hanya device tertentu), `--max-ticks 100`, `--start "2026-07-20 15:00" --no-warmup` (lanjut dari waktu tertentu tanpa mengirim ulang riwayat).
+- Opsi lain: `--csv <file>` (default `data/data-1785322750352.csv`), `--devices 1 4` (hanya device tertentu), `--max-ticks 100`, `--start "2026-07-20 15:00" --no-warmup` (lanjut dari waktu tertentu tanpa mengirim ulang riwayat).
 
 **5. Buka di browser**
 
@@ -525,7 +519,7 @@ Endpoint utama:
 | `GET /dataset` | Progres pengumpulan data per device |
 | `POST /chat` | Tanya-jawab Fungi-Sense Assistant (butuh `NVIDIA_API_KEY` di `.env`) |
 | `GET /monitoring` | Catatan perkembangan otomatis (ringkasan harian & kejadian), sumber retrieval asisten |
-| `GET /knowledge?q=` | Cari potongan knowledge base (PDF budidaya + dokumen kalibrasi) |
+| `GET /knowledge?q=` | Cari potongan knowledge base (PDF budidaya, sensor & MQTT, dokumen kalibrasi) |
 | `POST /knowledge/rebuild` | Ingest ulang semua file di `knowledge/` setelah menambah/mengganti dokumen |
 | `GET /calibration` | Kalibrasi panduan budidaya jamur tiram × threshold & data dashboard |
 | `POST /monitoring/rebuild` | Bangun ulang semua catatan perkembangan |
@@ -534,16 +528,16 @@ Endpoint utama:
 
 **6. (Opsional) Aktifkan Fungi-Sense Assistant**
 
-Panel "Tanya Fungi-Sense Assistant" di dashboard memakai LLM dari NVIDIA NIM dan menjawab dari data live (`/status`, `/forecast`, `/actions`) serta **catatan perkembangan** yang dibuat otomatis dari data dashboard (`/monitoring`, juga tampil di panel "Catatan perkembangan"). Rancangan lengkap RAG ada di [`SKEMA_RAG.md`](SKEMA_RAG.md); yang sudah dibuat adalah tahap 1 (data live, belum ada retrieval dokumen).
+Panel "Tanya Fungi-Sense Assistant" di dashboard memakai LLM dari NVIDIA NIM dan menjawab dari data live (`/status`, `/forecast`, `/actions`) serta **catatan perkembangan** yang dibuat otomatis dari data dashboard (`/monitoring`, juga tampil di panel "Catatan perkembangan"). Rancangan lengkap RAG ada di [`docs/SKEMA_RAG.md`](docs/SKEMA_RAG.md); yang sudah dibuat adalah tahap 1 (data live, belum ada retrieval dokumen).
 
 1. Ambil API key di [build.nvidia.com](https://build.nvidia.com) (bentuk `nvapi-...`).
 2. Isi `NVIDIA_API_KEY` dan `NVIDIA_CHAT_MODEL` di file `.env` (template: `.env.example`). Pilih model chat yang mendukung tool calling.
 3. Tidak perlu restart API; `.env` dibaca ulang setiap pertanyaan. Cek `GET /health` → `"assistant_ready": true`.
 
-**Knowledge base:** taruh dokumen PDF/Markdown di folder `knowledge/`, lalu jalankan `curl -X POST localhost:8000/knowledge/rebuild` (atau restart API). Saat ini berisi `budidaya-jamur-tiram.pdf` dan `kalibrasi_pdf_dashboard.md` (dibuat otomatis: perbandingan panduan PDF dengan threshold & data dashboard, juga tampil di halaman Evaluasi). Threshold dashboard tidak diubah oleh kalibrasi; panduan PDF dipakai sebagai target optimal (mis. suhu optimal 25–26°C di dalam rentang Normal 22–28°C).
+**Knowledge base:** taruh dokumen PDF/Markdown di folder `knowledge/`, lalu jalankan `curl -X POST localhost:8000/knowledge/rebuild` (atau restart API). Saat ini berisi `budidaya-jamur-tiram.pdf`, `sensor_feedback_mqtt.md` (sensor JSN-SR04T/YF-S201/ACS712, MQTT, deteksi kerusakan sprayer & fan), dan `kalibrasi_pdf_dashboard.md` (dibuat otomatis: perbandingan panduan PDF dengan threshold & data dashboard, juga tampil di halaman Evaluasi). Threshold dashboard tidak diubah oleh kalibrasi; panduan PDF dipakai sebagai target optimal (mis. suhu optimal 25–26°C di dalam rentang Normal 22–28°C).
 
 **Catatan**
-- Data simulasi tersimpan di `fungisense.db`. Hapus file ini (saat API mati) untuk mulai dari kosong.
+- Data simulasi tersimpan di `data/fungisense.db`. Hapus file ini (saat API mati) untuk mulai dari kosong.
 - Setelah mengganti file model, jalankan `curl -X POST localhost:8000/models/reload`.
 - API harus dijalankan dengan **1 worker** (default uvicorn), karena scheduler forecast berjalan di dalam proses API.
 - Hentikan API/replay dengan `Ctrl+C` di masing-masing terminal.
@@ -552,8 +546,8 @@ Panel "Tanya Fungi-Sense Assistant" di dashboard memakai LLM dari NVIDIA NIM dan
 
 Model dari `Forecast_Model1.ipynb` disimpan **dua kali** setiap kali dilatih atau di-retrain:
 
-- **`models/{timestamp}/`**, arsip versi bertimestamp, untuk riwayat dan rollback bila model baru ternyata lebih buruk.
-- **`models/latest/`**, selalu berisi salinan model paling baru; ini yang sebaiknya dipakai backend/web secara default.
+- **`models/{timestamp}/`** (di folder output notebook), arsip versi bertimestamp, untuk riwayat dan rollback bila model baru ternyata lebih buruk.
+- **`models/latest/`**, selalu berisi salinan model paling baru; isinya yang disalin ke `models/gbm/latest/` di repo ini dan dipakai backend.
 
 `retrain_all(new_raw_df)` menjalankan ulang pipeline lengkap untuk **ketiga skala sekaligus** (granular, jam, harian pendek) dari satu pemanggilan fungsi, dilengkapi `align_columns()` untuk menjamin konsistensi kolom fitur meski data retraining tidak mencakup semua lokasi. Model CatBoost horizon 7/30 hari saat ini disimpan lokal tanpa mekanisme versioning otomatis, lihat [Roadmap](#roadmap).
 
@@ -584,7 +578,7 @@ Model dari `Forecast_Model1.ipynb` disimpan **dua kali** setiap kali dilatih ata
 
 ## Roadmap
 
-- [ ] Integrasi model dari `models/latest/` (XGBoost/LightGBM) dan `model_tersimpan/` (CatBoost 7/30 hari) ke satu service backend web yang sama; pindahkan `CONFIGURED_THRESHOLDS` ke database.
+- [ ] Integrasi model dari `models/gbm/` (XGBoost/LightGBM) dan `models/catboost/` (CatBoost 7/30 hari) ke satu service backend web yang sama; pindahkan `CONFIGURED_THRESHOLDS` ke database.
 - [ ] Bangun web produksi (Next.js/Vercel) menggantikan dashboard prototipe Streamlit, memanggil kombinasi model dari kedua notebook sesuai [panduan horizon](#kapan-pakai-notebook--model-yang-mana).
 - [ ] Satukan `predict_next()`/`predict_hourly()`/`predict_daily()` dan `predict_status_multi_horizon()` menjadi satu kontrak API yang konsisten untuk seluruh horizon (5 menit-30 hari).
 - [ ] Jadwalkan `retrain_all()` secara berkala (server/cron); bangun mekanisme retraining & versioning otomatis serupa untuk model CatBoost horizon 7/30 hari.
